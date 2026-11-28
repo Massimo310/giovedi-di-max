@@ -38,19 +38,19 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
 
   return (
     <div className="modal-bg" onClick={onClose}>
-      <div className="modal card" role="dialog" aria-modal aria-label={bar.name} onClick={(e) => e.stopPropagation()}>
+      <div className="modal card drawer" role="dialog" aria-modal aria-label={bar.name} onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose} aria-label="Chiudi">✕</button>
 
         {!edit ? (
           <header className="detail-head">
-            {special ? <span className="special-mug" aria-hidden>🍻</span> : <Pint value={s.total} size={64} />}
+            <Pint value={special ? 10 : s.total} size={72} />
             <div>
               <h2>{bar.name}</h2>
               <p className="muted">{prettyDate(bar.scheduled_date)}{bar.address && <> · {bar.address}</>}</p>
               <p className="muted small">Proposto da {nameOf(bar.added_by)}</p>
               <div className="row">
                 {special && <span className="chip special">Serata speciale · niente voti</span>}
-                {bar.has_foosball && <span className="chip foos">⚽ Biliardino +{settings.foosball_bonus}</span>}
+                {bar.has_foosball && <span className="chip foos">Biliardino +{settings.foosball_bonus}</span>}
                 {visited && <span className="chip">Punteggio {fmtScore(s.total)}</span>}
               </div>
             </div>
@@ -62,12 +62,12 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
 
         {admin && !edit && (
           <div className="row admin-actions">
-            <button className="btn ghost sm" onClick={() => setEdit(true)}>✏️ Modifica</button>
+            <button className="btn ghost sm" onClick={() => setEdit(true)}>Modifica</button>
             <button className="btn ghost sm" onClick={() => run(() => api.updateBar(bar.id, { has_foosball: !bar.has_foosball }))}>
-              {bar.has_foosball ? 'Togli biliardino' : '⚽ Ha il biliardino'}
+              {bar.has_foosball ? 'Togli biliardino' : 'Ha il biliardino'}
             </button>
             <button className="btn ghost sm" onClick={() => run(() => api.updateBar(bar.id, { votable: special }))}>
-              {special ? '🗳️ Rendi votabile' : '🍻 Serata senza voto'}
+              {special ? 'Rendi votabile' : 'Serata senza voto'}
             </button>
             <button
               className="btn danger sm"
@@ -82,11 +82,11 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
           <section>
             <h3>Pagella</h3>
             <div className="cats">
-              {CATEGORIES.map((c) => {
+              {CATEGORIES.map((c, i) => {
                 const v = s.categories[c.key];
                 return (
-                  <div key={c.key} className="cat">
-                    <span>{c.emoji} {c.label}</span>
+                  <div key={c.key} className="cat" style={{ ['--d' as string]: `${0.1 + i * 0.06}s` }}>
+                    <span>{c.label}</span>
                     <span className="bar-track"><span className="bar-fill" style={{ width: `${((v ?? 0) / MAX_VOTE) * 100}%` }} /></span>
                     <strong>{fmtScore(v)}</strong>
                   </div>
@@ -102,7 +102,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
             {CATEGORIES.map((c) => (
               <div key={c.key} className="vote-row">
                 <span className="vote-label">
-                  {c.emoji} {c.label}
+                  {c.label}
                   <small className="muted">{c.description}</small>
                 </span>
                 <MugRating value={scores[c.key] ?? 0} onChange={(v) => { setScores({ ...scores, [c.key]: v }); setSaved(false); }} />

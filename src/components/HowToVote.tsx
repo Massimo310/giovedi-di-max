@@ -10,7 +10,8 @@ export default function HowToVote() {
   return (
     <div className="howto">
       <section className="card howto-intro">
-        <h2>Come si vota</h2>
+        <span className="eyebrow">Regolamento</span>
+        <h2 className="title-xl">Come si <em>vota</em></h2>
         <p>
           Dopo ogni giovedì, chi c’era dà un voto da <strong>1 a {MAX_VOTE} boccali</strong> a ciascuna delle{' '}
           {CATEGORIES.length} categorie qui sotto. Si vota dalla sera stessa in poi, e il voto si può cambiare quando vuoi.
@@ -24,10 +25,10 @@ export default function HowToVote() {
       </section>
 
       <div className="howto-grid">
-        {CATEGORIES.map((c) => (
+        {CATEGORIES.map((c, i) => (
           <section key={c.key} className="card howto-cat">
             <div className="howto-cat-head">
-              <span className="howto-emoji" aria-hidden>{c.emoji}</span>
+              <span className="howto-n" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
               <h3>{c.label}</h3>
             </div>
             <p>{c.description}</p>
@@ -49,7 +50,7 @@ export default function HowToVote() {
           <li>Per ogni categoria si fa la <strong>media dei voti</strong>, pesata in base al ruolo di chi vota.</li>
           <li>Il <strong>punteggio del bar</strong> è la media delle {CATEGORIES.length} categorie.</li>
           <li>
-            Se il bar ha il <strong>biliardino ⚽</strong>, prende <strong>+{settings.foosball_bonus}</strong> punti bonus.
+            Se il bar ha il <strong>biliardino</strong>, prende <strong>+{settings.foosball_bonus}</strong> punti bonus.
             Il biliardino lo segna il Founder.
           </li>
         </ol>
@@ -69,7 +70,7 @@ export default function HowToVote() {
       </section>
 
       <section className="card howto-special">
-        <h2>Serate speciali 🍻</h2>
+        <h2>Serate speciali</h2>
         <p>
           Alcune serate non si votano: sono quelle che non vanno in gara, come le ultime al <strong>Bar Bruto</strong>.
           Nel calendario le riconosci perché sono dorate.

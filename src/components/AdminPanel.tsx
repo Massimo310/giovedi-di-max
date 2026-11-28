@@ -45,7 +45,7 @@ export default function AdminPanel({ onOpen }: { onOpen: (id: string) => void })
             </label>
           ))}
           <label>
-            ⚽ Bonus biliardino
+            Bonus biliardino
             <input type="number" min={0} max={5} step={0.1} value={draft.foosball_bonus}
               onChange={(e) => { setDraft({ ...draft, foosball_bonus: Number(e.target.value) }); setSaved(false); }} />
           </label>
@@ -77,7 +77,7 @@ export default function AdminPanel({ onOpen }: { onOpen: (id: string) => void })
               />
               <label className="toggle" title="Biliardino">
                 <input type="checkbox" checked={b.has_foosball} onChange={() => run(() => api.updateBar(b.id, { has_foosball: !b.has_foosball }))} />
-                ⚽
+                Biliardino
               </label>
             </li>
           ))}

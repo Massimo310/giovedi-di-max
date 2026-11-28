@@ -1,12 +1,46 @@
-import { useMemo, useState } from 'react';
-import { isRateable, isVisited, prettyDate, toISO, todayISO } from '../lib/dates';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { fromISO, isRateable, isVisited, pad, prettyDate, shortDate, toISO, todayISO } from '../lib/dates';
 import { fmtScore, scoreBar } from '../lib/scoring';
 import { useStore } from '../store';
+import Beer from './Beer';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
-const monthFmt = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' });
+const monthFmt = new Intl.DateTimeFormat('it-IT', { month: 'long' });
+const yearFmt = new Intl.DateTimeFormat('it-IT', { year: 'numeric' });
 
-export default function CalendarView({ onOpen }: { onOpen: (id: string) => void }) {
+/** Ora a cui parte la serata, per il conto alla rovescia */
+const START_HOUR = 21;
+
+function Countdown({ iso }: { iso: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const target = fromISO(iso);
+  target.setHours(START_HOUR, 0, 0, 0);
+  const diff = target.getTime() - now;
+  if (diff <= 0) return null;
+  const s = Math.floor(diff / 1000);
+  const parts: [string, number][] = [
+    ['giorni', Math.floor(s / 86400)],
+    ['ore', Math.floor((s % 86400) / 3600)],
+    ['min', Math.floor((s % 3600) / 60)],
+    ['sec', s % 60],
+  ];
+  return (
+    <div className="countdown" role="timer">
+      {parts.map(([u, v]) => (
+        <span key={u} className="cd-part">
+          <b>{pad(v)}</b>
+          <i>{u}</i>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export default function CalendarView({ onOpen, before }: { onOpen: (id: string) => void; before?: ReactNode }) {
   const { bars, ratings, profiles, settings } = useStore();
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
@@ -37,30 +71,72 @@ export default function CalendarView({ onOpen }: { onOpen: (id: string) => void 
     .sort((a, b) => a.scheduled_date!.localeCompare(b.scheduled_date!))
     .slice(0, 4);
   const unscheduled = bars.filter((b) => !b.scheduled_date);
+  const [next, ...later] = upcoming;
 
   const move = (n: number) => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + n, 1));
+  const nameSize = (name: string) => `clamp(3rem, ${Math.min(16, 140 / Math.max(name.length, 6))}vw, 12.5rem)`;
 
   return (
     <>
-      {upcoming.length > 0 && (
-        <section className="next-up">
-          {upcoming.map((b, i) => (
-            <button key={b.id} className={`next-card ${i === 0 ? 'hero' : ''}`} onClick={() => onOpen(b.id)}>
-              <span className="next-when">{i === 0 ? (b.scheduled_date === today ? 'STASERA' : 'PROSSIMO GIOVEDÌ') : prettyDate(b.scheduled_date)}</span>
+      {next && (
+        <section
+          className={`hero ${next.votable === false ? 'is-special' : ''}`}
+          onClick={() => onOpen(next.id)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpen(next.id)}
+        >
+          <Beer level={0.13} foam={56} density={1.2} pour />
+          <div className="hero-inner">
+            <div className="hero-top">
+              <span className="eyebrow">{next.scheduled_date === today ? 'STASERA' : 'PROSSIMO GIOVEDÌ'}</span>
+              <span className="eyebrow">{prettyDate(next.scheduled_date)}</span>
+            </div>
+            <h2 className="hero-name" style={{ fontSize: nameSize(next.name) }}>
+              {next.name.split(' ').map((w, i) => (
+                <span key={i} className="word" style={{ ['--d' as string]: `${0.35 + i * 0.08}s` }}><span>{w}</span></span>
+              ))}
+            </h2>
+            <div className="hero-bottom">
+              <Countdown iso={next.scheduled_date!} />
+              <div className="hero-chips">
+                {next.votable === false && <span className="chip special">Serata speciale</span>}
+                {next.has_foosball && <span className="chip foos">Biliardino</span>}
+                {next.address && <span className="chip">{next.address}</span>}
+                <span className="hero-arrow" aria-hidden>↗</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {before}
+
+      {later.length > 0 && (
+        <section className="next-list">
+          {later.map((b) => (
+            <button key={b.id} className="next-row" onClick={() => onOpen(b.id)}>
+              <span className="next-when">{shortDate(b.scheduled_date)}</span>
               <strong>{b.name}</strong>
-              {i === 0 && <span className="muted">{prettyDate(b.scheduled_date)}</span>}
-              {b.votable === false && <span className="chip special">Serata speciale</span>}
-              {b.has_foosball && <span className="chip foos">⚽ Biliardino</span>}
+              <span className="next-tags">
+                {b.votable === false && <span className="chip special">Serata speciale</span>}
+                {b.has_foosball && <span className="chip foos">Biliardino</span>}
+              </span>
+              <span className="next-arrow" aria-hidden>→</span>
             </button>
           ))}
         </section>
       )}
 
-      <section className="card calendar">
+      <section className="calendar">
         <div className="cal-head">
-          <button className="btn ghost sm" onClick={() => move(-1)} aria-label="Mese precedente">‹</button>
-          <h2>{monthFmt.format(cursor)}</h2>
-          <button className="btn ghost sm" onClick={() => move(1)} aria-label="Mese successivo">›</button>
+          <h2>
+            {monthFmt.format(cursor)} <em>{yearFmt.format(cursor)}</em>
+          </h2>
+          <div className="row nowrap">
+            <button className="btn round" onClick={() => move(-1)} aria-label="Mese precedente">←</button>
+            <button className="btn round" onClick={() => move(1)} aria-label="Mese successivo">→</button>
+          </div>
         </div>
         <div className="cal-grid">
           {WEEKDAYS.map((w) => (
@@ -102,4 +178,3 @@ export default function CalendarView({ onOpen }: { onOpen: (id: string) => void 
     </>
   );
 }
-

@@ -37,7 +37,7 @@ export default function AddBar() {
             <p className="muted">Il prossimo giovedì libero è <strong>{prettyDate(nextDate)}</strong>.</p>
             {done && <p className="ok">{done}</p>}
           </div>
-          <button className="btn primary" onClick={() => { setOpen(true); setDone(null); }}>＋ Aggiungi bar</button>
+          <button className="btn primary big" onClick={() => { setOpen(true); setDone(null); }}><span className="plus" aria-hidden>+</span> Aggiungi bar</button>
         </div>
       ) : (
         <form onSubmit={submit} className="form">
