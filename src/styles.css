@@ -425,7 +425,7 @@ p.howto-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; te
 
 /* ----- piede ----- */
 .footer { text-align: center; }
-.footer-big { font-size: clamp(2.8rem, 8.4vw, 7.6rem); line-height: 0.92; text-wrap: balance; color: var(--peri); }
+.footer-big { max-width: 1000px; margin: 0 auto; font-size: clamp(2.2rem, 5.6vw, 5rem); line-height: 0.92; text-wrap: balance; color: var(--peri); }
 .footer-big em { color: var(--white); }
 .st-foot-a { left: 2%; bottom: -16%; }
 .st-foot-b { right: 4%; top: -24%; animation-delay: -1.8s; }
@@ -489,7 +489,7 @@ p.howto-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; te
   .st-hero-a { left: -8%; top: 92%; }
   .hero-empty .st-hero-a { display: none; }
   .st-hero-b { right: -8%; top: -62%; }
-  .st-foot-b { top: -14%; }
+  .st-foot-b { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
