@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { fromISO, isRateable, isVisited, pad, prettyDate, shortDate, toISO, todayISO } from '../lib/dates';
+import { START_DATE, nextFreeThursday, fromISO, isRateable, isVisited, pad, prettyDate, toISO, todayISO } from '../lib/dates';
 import { fmtScore, scoreBar } from '../lib/scoring';
 import { useStore } from '../store';
-import { isAdmin } from '../lib/types';
+import { canAddBar, isAdmin } from '../lib/types';
 import { moveBar } from '../lib/moveBar';
-import Sticker, { stickerFor, toneFor } from './Sticker';
-import { BeerWindow, PixelSteps, PixelTrail } from './Fx';
+import Sticker, { stickerFor } from './Sticker';
+import { InlineMug, PixelSteps, PixelTrail } from './Fx';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const monthFmt = new Intl.DateTimeFormat('it-IT', { month: 'long' });
@@ -74,7 +74,10 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
     .sort((a, b) => a.scheduled_date!.localeCompare(b.scheduled_date!))
     .slice(0, 4);
   const unscheduled = bars.filter((b) => !b.scheduled_date);
-  const [next, ...later] = upcoming;
+  const [next] = upcoming;
+  const launch = !bars.some((b) => b.scheduled_date && b.scheduled_date < today);
+  const freeDate = launch && today < START_DATE ? START_DATE : nextFreeThursday(bars);
+  const mayAdd = !!me && canAddBar(me.role);
 
   const move = (n: number) => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + n, 1));
 
@@ -132,7 +135,7 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
     const cut = w.length > 1 ? 1 : w.length;
     return (
       <>
-        {w.slice(0, cut).join(' ')} <BeerWindow /> {w.slice(cut).join(' ')}
+        {w.slice(0, cut).join(' ')} <InlineMug /> {w.slice(cut).join(' ')}
       </>
     );
   };
@@ -166,40 +169,38 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
           </div>
         </section>
       ) : (
-        <section className="band sec-green hero">
+        <section className="band sec-green hero hero-empty">
           <PixelTrail color="#1f8a48" />
+          <PixelSteps className="ps-hero" />
           <div className="wrap hero-wrap">
-            <h2 className="mega neon hero-title">Il Giovedì <BeerWindow /> di Max</h2>
+            <p className="kicker">
+              <span className="dot" /> {launch ? `SI PARTE ${prettyDate(freeDate).toUpperCase()}` : `PROSSIMO GIOVEDÌ · ${prettyDate(freeDate)}`}
+            </p>
+            <h2 className="mega neon hero-title empty-title">
+              {launch ? 'Il primo bar?' : 'Il prossimo bar?'} <InlineMug /> <span className="nowrap-line">Decidi tu.</span>
+              <Sticker kind="spark" size={86} className="st st-hero-b" drag />
+              <Sticker kind="smile" size={92} className="st st-hero-a" drag />
+            </h2>
+            <p className="hero-sub">
+              {mayAdd
+                ? launch
+                  ? 'Il calendario è ancora vuoto: proponi il bar da cui iniziare.'
+                  : 'Nessun bar in calendario per giovedì: proponine uno.'
+                : 'Il prossimo bar arriva presto.'}
+            </p>
+            <Countdown iso={freeDate} />
+            {mayAdd && (
+              <div className="hero-cta">
+                <button className="btn primary big" onClick={() => window.dispatchEvent(new Event('open-addbar'))}>
+                  <span className="plus" aria-hidden>+</span> Proponi un bar
+                </button>
+              </div>
+            )}
           </div>
         </section>
       )}
 
       {before}
-
-      {later.length > 0 && (
-        <section className="band sec-green cards-band">
-          <div className="wrap">
-            <h2 className="mega neon section-title">Prossimi giovedì</h2>
-            <div className="cards">
-              {later.map((b, i) => (
-                <button key={b.id} className={`bcard tone-${b.votable === false ? 'yellow' : toneFor(b.name)}`} style={{ ['--rot' as string]: `${[-4, 3, -2, 4][i % 4]}deg` }} onClick={() => onOpen(b.id)}>
-                  <span className="bcard-art">
-                    <PixelSteps className="ps-card" />
-                    <Sticker kind={b.votable === false ? 'heart' : stickerFor(b.name)} size={104} />
-                    <span className="bcard-title">{b.name}</span>
-                  </span>
-                  <span className="bcard-body">
-                    <b>{shortDate(b.scheduled_date)}</b>
-                    {b.address ? ` · ${b.address}` : ''}
-                    {b.votable === false && <> · Serata speciale</>}
-                    {b.has_foosball && <> · Biliardino</>}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       <section className="band sec-cream">
       <div className="wrap calendar">

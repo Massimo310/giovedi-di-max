@@ -4,7 +4,7 @@ import type { Profile } from '../lib/types';
 import { ROLE_DESC, ROLE_LABEL } from '../lib/types';
 import { useStore } from '../store';
 import Sticker from './Sticker';
-import { BeerWindow, PixelSteps, PixelTrail } from './Fx';
+import { InlineMug, PixelSteps, PixelTrail } from './Fx';
 
 export default function Login() {
   const { run, error } = useStore();
@@ -29,7 +29,7 @@ export default function Login() {
         <p className="kicker"><span className="dot" /> Ogni giovedì un bar nuovo.</p>
         <h1 className="mega neon login-title">
           <span className="nowrap-line">Il Giovedì</span>{' '}
-          <span className="nowrap-line"><BeerWindow /> di Max</span>
+          <span className="nowrap-line"><InlineMug /> di Max</span>
           <Sticker kind="smile" size={104} className="st st-login-a" drag />
           <Sticker kind="cap" size={84} className="st st-login-b" drag />
           <Sticker kind="hop" size={80} className="st st-login-c" drag />

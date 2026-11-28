@@ -1,3 +1,4 @@
+import Sticker from './Sticker';
 import { useEffect, useRef } from 'react';
 
 /** Scia di quadratini pixel che segue il cursore dentro una sezione */
@@ -52,16 +53,11 @@ export function PixelTrail({ color = '#2fbf68', cell = 28 }: { color?: string; c
   return <canvas ref={ref} className="pixel-trail" aria-hidden />;
 }
 
-/** Finestrella dentro il titolo: birra con schiuma e bollicine che salgono */
-export function BeerWindow({ photo }: { photo?: string | null }) {
+/** Boccale pixel che dondola dentro il titolo */
+export function InlineMug() {
   return (
-    <span className={`beer-window ${photo ? 'has-photo' : ''}`} aria-hidden style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
-      {!photo && (
-        <>
-          <span className="bw-foam" />
-          <span className="bw-bubbles" />
-        </>
-      )}
+    <span className="inline-mug" aria-hidden>
+      <Sticker kind="mug" size={100} />
     </span>
   );
 }

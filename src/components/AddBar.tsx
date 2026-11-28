@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { isThursday, nextFreeThursday, prettyDate } from '../lib/dates';
 import { canAddBar, isAdmin } from '../lib/types';
@@ -13,6 +13,16 @@ export default function AddBar() {
   const [notes, setNotes] = useState('');
   const [done, setDone] = useState<string | null>(null);
   const [pick, setPick] = useState('');
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const go = () => {
+      setOpen(true);
+      setDone(null);
+      setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    };
+    window.addEventListener('open-addbar', go);
+    return () => window.removeEventListener('open-addbar', go);
+  }, []);
 
   if (!me || !canAddBar(me.role)) return null;
   const nextDate = nextFreeThursday(bars);
@@ -35,7 +45,7 @@ export default function AddBar() {
   };
 
   return (
-    <section className="band sec-peri add-bar">
+    <section className="band sec-peri add-bar" ref={box} id="proponi">
       <div className="wrap">
       {!open ? (
         <div className="add-row">

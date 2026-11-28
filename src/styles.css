@@ -95,28 +95,14 @@ code { font-weight: 800; background: var(--yellow); color: var(--ink); padding: 
 .st { position: absolute; z-index: 5; animation: bob 4s ease-in-out infinite; }
 @keyframes bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
 
-.beer-window {
-  position: relative; display: inline-block; vertical-align: middle; overflow: hidden;
-  width: 1.15em; height: 0.62em; margin: -0.1em 0.03em 0; border-radius: 0.1em;
-  background: linear-gradient(180deg, #ffcf3a, #f59a00 60%, #c96a00); background-size: cover; background-position: center;
-  box-shadow: inset 0 0 0 0.03em rgba(255, 255, 255, 0.3); transform: rotate(-3deg);
-}
-.bw-foam {
-  position: absolute; left: -5%; right: -5%; top: -0.06em; height: 0.2em; background: #fff8ea;
-  border-radius: 0 0 40% 40% / 0 0 100% 100%;
-  box-shadow: 0.1em 0.06em 0 -0.02em #fff8ea, 0.4em 0.07em 0 -0.03em #fff8ea, 0.8em 0.05em 0 -0.02em #fff8ea;
-}
-.bw-bubbles {
-  position: absolute; inset: 0;
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.85) 0 0.022em, transparent 0.028em),
-    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 0.016em, transparent 0.022em),
-    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 0.012em, transparent 0.017em);
-  background-size: 0.33em 0.3em, 0.21em 0.24em, 0.15em 0.17em;
-  background-position: 0 0, 0.1em 0.05em, 0.05em 0.1em;
-  animation: fizz 2.6s linear infinite;
-}
-@keyframes fizz { to { background-position: 0 -0.6em, 0.1em -0.67em, 0.05em -0.75em; } }
+.inline-mug { display: inline-block; vertical-align: middle; margin: -0.12em 0.02em 0; line-height: 0; }
+.inline-mug .sticker { animation: swing 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.inline-mug svg { width: auto; height: 0.86em; }
+@keyframes swing { 0%, 100% { rotate: -9deg; } 50% { rotate: 9deg; } }
+.hero-name:hover .inline-mug .sticker { animation-duration: 0.6s; }
+.empty-title { font-size: clamp(3.6rem, 10.5vw, 10rem); text-wrap: balance; }
+.hero-empty .st-hero-a { left: -6%; top: 60%; }
+.hero-empty .st-hero-b { right: -4%; top: -14%; }
 
 /* ----- bottoni a pillola ----- */
 .btn {
@@ -186,10 +172,8 @@ code { font-weight: 800; background: var(--yellow); color: var(--ink); padding: 
 /* ----- hero ----- */
 .hero { padding-top: clamp(2.6rem, 6vw, 5rem); min-height: calc(100vh - 70px); display: grid; align-items: center; }
 .hero-wrap { text-align: center; }
-.hero-title { position: relative; display: inline-block; max-width: 100%; }
+.hero-title { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; }
 .hero-name { background: none; border: 0; padding: 0; color: inherit; font: inherit; line-height: inherit; text-transform: inherit; text-wrap: balance; }
-.hero-name:hover .beer-window { transform: rotate(3deg) scale(1.06); }
-.hero-name .beer-window { transition: transform 0.4s var(--bounce); }
 .hero-title { animation: pop 0.9s var(--bounce) both 0.1s; }
 @keyframes pop { from { opacity: 0; transform: scale(0.92) translateY(20px); } }
 .st-hero-a { left: -4%; top: 52%; }
@@ -503,6 +487,7 @@ p.howto-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; te
   .st-login-a { top: -38%; left: -4%; }
   .st-login-b, .st-login-c, .st-foot-a, .st-add, .st-hero-b { display: none; }
   .st-hero-a { left: -8%; top: 92%; }
+  .hero-empty .st-hero-a { display: none; }
   .st-hero-b { right: -8%; top: -62%; }
   .st-foot-b { top: -14%; }
 }
