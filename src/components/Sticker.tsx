@@ -17,6 +17,7 @@ const PAL: Record<string, string> = {
   b: '#1630d8', // blu
   c: '#a6b4ff', // lilla
   r: '#ff4d3d', // rosso
+  v: '#0b4924', // verde scurissimo (centro del tappo)
 };
 
 const SPRITES: Record<string, string[]> = {
@@ -144,6 +145,28 @@ const SPRITES: Record<string, string[]> = {
   ],
 };
 
+/** Tappo verde visto dall'alto: dentini, riflesso, centro scuro (si legge come una O) */
+SPRITES.greencap = [
+  '.....k..kk..k.....',
+  '....kgkkggkkgk....',
+  '...kggkggggkggk...',
+  '..k.klllgggggk.k..',
+  '.kgklllgggggggkgk.',
+  'kggllgddddddgggggk',
+  '.kkllddvvvvddggkk.',
+  '.kglgdvvvvvvdgggk.',
+  'kggggdvvvvvvdggggk',
+  'kggggdvvvvvvdggggk',
+  '.kgggdvvvvvvdgggk.',
+  '.kkggddvvvvddggkk.',
+  'kgggggddddddgggggk',
+  '.kgkggggggggggkgk.',
+  '..k.kggggggggk.k..',
+  '...kggkggggkggk...',
+  '....kgkkggkkgk....',
+  '.....k..kk..k.....',
+];
+
 export type StickerKind = keyof typeof SPRITES;
 export const STICKER_KINDS = Object.keys(SPRITES) as StickerKind[];
 
@@ -166,8 +189,8 @@ function build(kind: string) {
 const cache: Record<string, ReturnType<typeof build>> = {};
 
 export default function Sticker({
-  kind, size = 84, className = '', style, drag = false,
-}: { kind: StickerKind; size?: number; className?: string; style?: CSSProperties; drag?: boolean }) {
+  kind, size = 84, className = '', style, drag = false, cut = true,
+}: { kind: StickerKind; size?: number; className?: string; style?: CSSProperties; drag?: boolean; cut?: boolean }) {
   const s = (cache[kind] ??= build(kind));
   const ref = useRef<HTMLSpanElement>(null);
   const pos = useRef({ x: 0, y: 0 });
@@ -195,7 +218,7 @@ export default function Sticker({
   return (
     <span ref={ref} className={`sticker ${drag ? 'grab' : ''} ${className}`} style={style} onPointerDown={onDown} onClick={(e) => drag && e.stopPropagation()} aria-hidden>
       <svg viewBox={`-1.6 -1.6 ${s.w + 3.2} ${s.h + 3.2}`} width={size} height={(size * (s.h + 3.2)) / (s.w + 3.2)} shapeRendering="crispEdges">
-        <path d={s.cut} fill="#fff" transform={`translate(0 0)`} stroke="#fff" strokeWidth="0.6" />
+        {cut && <path d={s.cut} fill="#fff" stroke="#fff" strokeWidth="0.6" />}
         {Object.entries(s.byColor).map(([c, d]) => <path key={c} d={d} fill={PAL[c]} />)}
       </svg>
     </span>

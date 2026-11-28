@@ -139,10 +139,10 @@ code { font-weight: 800; background: var(--yellow); color: var(--ink); padding: 
 .brand:hover .logo { transform: rotate(-2deg) scale(1.04); }
 .logo-il { display: inline-grid; place-items: center; margin-right: 0.3rem; padding: 0.22rem 0.4rem 0.2rem; border-radius: 0.35rem; background: var(--pink); color: var(--ink); font-size: 0.42em; line-height: 1; rotate: -8deg; }
 .logo-cap { margin: 0 0.02em; filter: none; }
-.logo-cap svg { width: auto; height: 0.94em; }
+.logo-cap svg { width: auto; height: 0.98em; }
 .logo-cap { margin: -0.04em 0.03em 0; }
 .logo-cap { transition: transform 0.7s var(--bounce); }
-.brand:hover .logo-cap { animation: wiggle 0.6s ease-in-out; }
+.brand:hover .logo-cap { transform: rotate(180deg); }
 @keyframes wiggle { 25% { transform: rotate(-18deg) scale(1.1); } 75% { transform: rotate(14deg) scale(1.1); } }
 .tabs button { border: 0; border-radius: 999px; background: var(--green-2); color: var(--cream); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.55rem 0.95rem; white-space: nowrap; transition: background 0.2s, color 0.2s, transform 0.25s var(--bounce); }
 .tabs button:hover { transform: translateY(-2px); }
