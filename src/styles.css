@@ -135,9 +135,14 @@ code { font-weight: 800; background: var(--yellow); color: var(--ink); padding: 
 .topbar.scrolled { box-shadow: 0 1px 0 rgba(62, 229, 126, 0.25); }
 .tabs { display: flex; gap: 0.4rem; justify-self: start; grid-column: 1; grid-row: 1; }
 .brand { grid-column: 2; display: grid; justify-items: center; background: none; border: 0; padding: 0; color: var(--neon); }
-.logo { font-family: var(--display); font-size: 1.85rem; line-height: 1; text-transform: uppercase; letter-spacing: 0.01em; transition: transform 0.4s var(--bounce); }
-.brand:hover .logo { transform: rotate(-3deg) scale(1.05); }
-.logo-sub { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--neon); opacity: 0.75; margin-top: 0.15rem; }
+.logo { display: inline-flex; align-items: center; font-family: var(--display); font-size: 2rem; line-height: 1; text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; transition: transform 0.4s var(--bounce); }
+.brand:hover .logo { transform: rotate(-2deg) scale(1.04); }
+.logo-il { display: inline-grid; place-items: center; margin-right: 0.3rem; padding: 0.22rem 0.4rem 0.2rem; border-radius: 0.35rem; background: var(--pink); color: var(--ink); font-size: 0.42em; line-height: 1; rotate: -8deg; }
+.logo-cap { margin: 0 0.02em; filter: none; }
+.logo-cap svg { width: auto; height: 0.94em; }
+.logo-cap { margin: -0.04em 0.03em 0; }
+.logo-cap { transition: transform 0.7s var(--bounce); }
+.brand:hover .logo-cap { transform: rotate(200deg); }
 .tabs button { border: 0; border-radius: 999px; background: var(--green-2); color: var(--cream); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.55rem 0.95rem; white-space: nowrap; transition: background 0.2s, color 0.2s, transform 0.25s var(--bounce); }
 .tabs button:hover { transform: translateY(-2px); }
 .tabs button.on { background: var(--neon); color: var(--ink); }
@@ -449,7 +454,7 @@ p.howto-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; te
 @media (max-width: 720px) {
   .band { padding: 3.4rem 0; }
   .hero { min-height: auto; padding-bottom: 4rem; }
-  .logo { font-size: 1.5rem; }
+  .logo { font-size: 1.6rem; }
   .st { transform: scale(0.7); }
   .st-hero-a { left: -6%; top: 70%; }
   .st-hero-b { right: -6%; top: -30%; }
