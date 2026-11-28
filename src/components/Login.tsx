@@ -3,7 +3,8 @@ import { api } from '../lib/api';
 import type { Profile } from '../lib/types';
 import { ROLE_DESC, ROLE_LABEL } from '../lib/types';
 import { useStore } from '../store';
-import Beer from './Beer';
+import Glass from './Glass';
+import { Lockup } from './Ornaments';
 
 export default function Login() {
   const { run, error } = useStore();
@@ -22,17 +23,24 @@ export default function Login() {
 
   return (
     <div className="login">
-      <Beer level={0.56} foam={64} density={1.4} pour className="login-beer" />
-      <div className="login-title">
-        <span className="eyebrow">Ogni giovedì un bar nuovo.</span>
-        <h1 className="logo-giant">
-          <span className="word" style={{ ['--d' as string]: '.15s' }}><span>Il Giovedì</span></span>
-          <span className="word" style={{ ['--d' as string]: '.3s' }}><span><em>di</em> Max</span></span>
-        </h1>
+      <div className="login-poster">
+        <Lockup
+          as="h1"
+          className="login-lockup"
+          fine={['Ogni giovedì', 'un bar nuovo']}
+          title={<>Il Giovedì di Max</>}
+          sub="Voi votate, la schiuma decide."
+        />
+        <div className="login-art">
+          <svg className="orbs" viewBox="0 0 400 400" aria-hidden>
+            {[[300, 90, 70], [80, 250, 60], [330, 300, 90], [200, 360, 40], [60, 90, 26], [370, 190, 22]].map(([x, y, r], i) => (
+              <circle key={i} cx={x} cy={y} r={r} fill="url(#fade-orb)" filter="url(#stip-mid)" />
+            ))}
+          </svg>
+          <Glass tone="light" className="login-glass" />
+        </div>
       </div>
-      <div className="login-card card">
-        <p className="login-tag">Voi votate, <em>la schiuma decide.</em></p>
-
+      <div className="login-card card dark">
         {api.mode === 'demo' ? (
           <>
             <h3>Prova come…</h3>

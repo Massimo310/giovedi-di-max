@@ -1,6 +1,7 @@
 import { CATEGORIES } from '../lib/categories';
 import { MAX_VOTE, ROLE_LABEL, type Role } from '../lib/types';
 import { useStore } from '../store';
+import { Lockup } from './Ornaments';
 
 // Pagina "Come si vota": spiega categorie, scala, pesi e bonus
 export default function HowToVote() {
@@ -10,8 +11,7 @@ export default function HowToVote() {
   return (
     <div className="howto">
       <section className="card howto-intro">
-        <span className="eyebrow">Regolamento</span>
-        <h2 className="title-xl">Come si <em>vota</em></h2>
+        <Lockup fine={['Regolamento', 'Il Giovedì di Max']} title="Come si vota" sub={`${CATEGORIES.length} categorie · da 1 a ${MAX_VOTE}`} />
         <p>
           Dopo ogni giovedì, chi c’era dà un voto da <strong>1 a {MAX_VOTE} boccali</strong> a ciascuna delle{' '}
           {CATEGORIES.length} categorie qui sotto. Si vota dalla sera stessa in poi, e il voto si può cambiare quando vuoi.
@@ -69,7 +69,7 @@ export default function HowToVote() {
         </ul>
       </section>
 
-      <section className="card howto-special">
+      <section className="card howto-special dark">
         <h2>Serate speciali</h2>
         <p>
           Alcune serate non si votano: sono quelle che non vanno in gara, come le ultime al <strong>Bar Bruto</strong>.

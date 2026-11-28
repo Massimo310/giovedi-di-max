@@ -8,7 +8,7 @@ import Leaderboard from './components/Leaderboard';
 import AddBar from './components/AddBar';
 import AdminPanel from './components/AdminPanel';
 import BarDetail from './components/BarDetail';
-import Bubbles from './components/Bubbles';
+import { Cap, StippleDefs } from './components/Ornaments';
 import AccountModal from './components/AccountModal';
 import HowToVote from './components/HowToVote';
 import Cursor from './components/Cursor';
@@ -50,8 +50,8 @@ function Shell() {
     <>
       <header className={`topbar ${scrolled ? 'scrolled' : ''}`}>
         <button className="brand" onClick={() => go('calendario')} aria-label="Il Giovedì di Max">
-          <span className="brand-dot" aria-hidden />
-          <span className="logo">Il Giovedì <em>di</em> Max</span>
+          <Cap size={34} className="brand-cap" />
+          <span className="logo">Il Giovedì di Max</span>
         </button>
         <nav className="tabs">
           {tabs.map((t, i) => (
@@ -69,7 +69,7 @@ function Shell() {
               <span className="who-role">{ROLE_LABEL[me.role]}</span>
             </span>
           </button>
-          <button className="btn ghost sm" onClick={() => api.signOut()}>Esci</button>
+          <button className="btn sm" onClick={() => api.signOut()}>Esci</button>
         </div>
       </header>
 
@@ -98,10 +98,20 @@ function Shell() {
 
       {account && <AccountModal onClose={() => setAccount(false)} />}
       {openBar && <BarDetail barId={openBar} onClose={() => setOpenBar(null)} />}
-      <footer className="footer">
+      <footer className="footer dark">
+        <div className="footer-frame">
+          <Cap size={56} />
+          <span className="lk-line" />
+          <Cap size={56} />
+        </div>
         <p className="footer-big">
           Il Bar Bruto chiude, <em>il Giovedì di Max no.</em> Cambiano i banconi, <em>resta la compagnia.</em>
         </p>
+        <div className="footer-frame">
+          <Cap size={56} />
+          <span className="lk-line" />
+          <Cap size={56} />
+        </div>
       </footer>
     </>
   );
@@ -110,7 +120,7 @@ function Shell() {
 export default function App() {
   return (
     <StoreProvider>
-      <Bubbles />
+      <StippleDefs />
       <div className="grain" aria-hidden />
       <Cursor />
       <Shell />

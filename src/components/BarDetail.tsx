@@ -6,7 +6,7 @@ import { fmtScore, scoreBar, weightOf } from '../lib/scoring';
 import { MAX_VOTE, ROLE_LABEL, canVote, isAdmin, type Scores } from '../lib/types';
 import { useStore } from '../store';
 import MugRating from './MugRating';
-import Pint from './Pint';
+import Glass from './Glass';
 
 export default function BarDetail({ barId, onClose }: { barId: string; onClose: () => void }) {
   const { me, bars, ratings, profiles, settings, run } = useStore();
@@ -38,12 +38,12 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
 
   return (
     <div className="modal-bg" onClick={onClose}>
-      <div className="modal card drawer" role="dialog" aria-modal aria-label={bar.name} onClick={(e) => e.stopPropagation()}>
+      <div className="modal card drawer dark" role="dialog" aria-modal aria-label={bar.name} onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose} aria-label="Chiudi">✕</button>
 
         {!edit ? (
           <header className="detail-head">
-            <Pint value={special ? 10 : s.total} size={72} />
+            <Glass tone="dark" level={special ? 1 : (s.total ?? 0) / MAX_VOTE} className="detail-glass" />
             <div>
               <h2>{bar.name}</h2>
               <p className="muted">{prettyDate(bar.scheduled_date)}{bar.address && <> · {bar.address}</>}</p>

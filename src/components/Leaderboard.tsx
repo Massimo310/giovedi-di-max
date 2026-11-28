@@ -3,6 +3,7 @@ import { isRateable, shortDate } from '../lib/dates';
 import { fmtScore, scoreBar } from '../lib/scoring';
 import { MAX_VOTE } from '../lib/types';
 import { useStore } from '../store';
+import { Lockup } from './Ornaments';
 
 export default function Leaderboard({ onOpen }: { onOpen: (id: string) => void }) {
   const { bars, ratings, profiles, settings } = useStore();
@@ -22,7 +23,7 @@ export default function Leaderboard({ onOpen }: { onOpen: (id: string) => void }
   return (
     <section className="board">
       <header className="page-head">
-        <span className="eyebrow">Classifica</span>
+        <Lockup fine={['Il Giovedì di Max', `${scored.length} ${scored.length === 1 ? 'bar votato' : 'bar votati'}`]} title="Classifica" />
         <p className="muted board-note">
           Media pesata per ruolo (Co-founder ×{settings.weights.cofounder ?? 2}, Fedelissimi ×{settings.weights.fedelissimo}, Occasionali ×{settings.weights.occasionale})
           {settings.foosball_bonus > 0 && <> · Biliardino +{settings.foosball_bonus}</>}
@@ -37,7 +38,9 @@ export default function Leaderboard({ onOpen }: { onOpen: (id: string) => void }
             style={{ ['--lvl' as string]: lvl, ['--d' as string]: `${i * 0.07}s` }}
             onClick={() => onOpen(s.bar.id)}
           >
-            <span className="board-fill" aria-hidden />
+            <svg className="board-fill" aria-hidden>
+              <rect width="100%" height="100%" fill="url(#fade-right-soft)" filter="url(#stip-mid)" />
+            </svg>
             <span className="rank">{String(i + 1).padStart(2, '0')}</span>
             <span className="board-main">
               <strong className="board-name">{s.bar.name}</strong>

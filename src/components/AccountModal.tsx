@@ -22,7 +22,7 @@ export default function AccountModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="modal-bg" onClick={onClose}>
-      <div className="modal card narrow drawer" role="dialog" aria-modal aria-label="Il mio account" onClick={(e) => e.stopPropagation()}>
+      <div className="modal card narrow drawer dark" role="dialog" aria-modal aria-label="Il mio account" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose} aria-label="Chiudi">✕</button>
         <h2>{me.name}</h2>
         <p className="row">

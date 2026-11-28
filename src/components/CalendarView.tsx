@@ -4,7 +4,8 @@ import { fmtScore, scoreBar } from '../lib/scoring';
 import { useStore } from '../store';
 import { isAdmin } from '../lib/types';
 import { moveBar } from '../lib/moveBar';
-import Beer from './Beer';
+import Glass from './Glass';
+import { Beam, BubbleColumn, Cap, Lockup } from './Ornaments';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const monthFmt = new Intl.DateTimeFormat('it-IT', { month: 'long' });
@@ -124,37 +125,47 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
   };
-  const nameSize = (name: string) => `clamp(3rem, ${Math.min(16, 140 / Math.max(name.length, 6))}vw, 12.5rem)`;
+  const nameSize = (name: string) => `clamp(3.2rem, ${Math.min(13, 125 / Math.max(name.length, 6))}vw, 10rem)`;
 
   return (
     <>
       {next && (
         <section
-          className={`hero ${next.votable === false ? 'is-special' : ''}`}
+          className={`hero dark ${next.votable === false ? 'is-special' : ''}`}
           onClick={() => onOpen(next.id)}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpen(next.id)}
         >
-          <Beer level={0.13} foam={56} density={1.2} pour />
-          <div className="hero-inner">
-            <div className="hero-top">
-              <span className="eyebrow">{next.scheduled_date === today ? 'STASERA' : 'PROSSIMO GIOVEDÌ'}</span>
-              <span className="eyebrow">{prettyDate(next.scheduled_date)}</span>
+          <Lockup
+            className="hero-lockup"
+            fine={[next.scheduled_date === today ? 'STASERA' : 'PROSSIMO GIOVEDÌ', 'Il Giovedì di Max']}
+            title={next.name}
+            titleStyle={{ fontSize: nameSize(next.name) }}
+            sub={prettyDate(next.scheduled_date)}
+          />
+          <div className="stage">
+            <div className="side">
+              <Cap size={74} className="side-cap" />
+              <Beam />
+              <BubbleColumn />
             </div>
-            <h2 className="hero-name" style={{ fontSize: nameSize(next.name) }}>
-              {next.name.split(' ').map((w, i) => (
-                <span key={i} className="word" style={{ ['--d' as string]: `${0.35 + i * 0.08}s` }}><span>{w}</span></span>
-              ))}
-            </h2>
-            <div className="hero-bottom">
-              <Countdown iso={next.scheduled_date!} />
-              <div className="hero-chips">
-                {next.votable === false && <span className="chip special">Serata speciale</span>}
-                {next.has_foosball && <span className="chip foos">Biliardino</span>}
-                {next.address && <span className="chip">{next.address}</span>}
-                <span className="hero-arrow" aria-hidden>↗</span>
-              </div>
+            <Glass tone="dark" className="hero-glass" />
+            <div className="side">
+              <Cap size={74} className="side-cap" />
+              <Beam />
+              <BubbleColumn />
+            </div>
+          </div>
+          <svg className="hill" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden>
+            <path d="M0 240 V110 C220 30 380 10 500 10 C620 10 780 30 1000 110 V240 Z" fill="url(#fade-up)" filter="url(#stip-mid)" />
+          </svg>
+          <div className="hero-bottom">
+            <Countdown iso={next.scheduled_date!} />
+            <div className="hero-chips">
+              {next.votable === false && <span className="chip special">Serata speciale</span>}
+              {next.has_foosball && <span className="chip foos">Biliardino</span>}
+              {next.address && <span className="chip">{next.address}</span>}
             </div>
           </div>
         </section>
@@ -180,8 +191,8 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
 
       <section className="calendar">
         <div className="cal-head">
-          <h2>
-            {monthFmt.format(cursor)} <em>{yearFmt.format(cursor)}</em>
+          <h2 className="cal-title">
+            <span className="script">{monthFmt.format(cursor)}</span> <span className="lk-box">{yearFmt.format(cursor)}</span>
           </h2>
           <div className="row nowrap">
             <button className="btn round" data-nav="-1" onClick={() => move(-1)} aria-label="Mese precedente">←</button>
