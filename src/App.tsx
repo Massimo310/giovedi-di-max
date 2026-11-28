@@ -99,19 +99,9 @@ function Shell() {
       {account && <AccountModal onClose={() => setAccount(false)} />}
       {openBar && <BarDetail barId={openBar} onClose={() => setOpenBar(null)} />}
       <footer className="footer">
-        <div className="marquee" aria-hidden>
-          <div className="marquee-track">
-            {Array.from({ length: 2 }, (_, k) => (
-              <span key={k}>
-                Il Giovedì di Max <i>✺</i> Cambiano i banconi <i>✺</i> resta la compagnia <i>✺</i> Il Giovedì di Max <i>✺</i> Cambiano i banconi <i>✺</i> resta la compagnia <i>✺</i>
-              </span>
-            ))}
-          </div>
-        </div>
         <p className="footer-big">
-          Il Bar Bruto chiude, <em>il Giovedì di Max no.</em>
+          Il Bar Bruto chiude, <em>il Giovedì di Max no.</em> Cambiano i banconi, <em>resta la compagnia.</em>
         </p>
-        <p className="footer-small">Cambiano i banconi, resta la compagnia.</p>
       </footer>
     </>
   );

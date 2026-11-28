@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
-import { isThursday, prettyDate } from '../lib/dates';
+import { prettyDate } from '../lib/dates';
+import { moveBar as move } from '../lib/moveBar';
 import { ROLE_LABEL, type Settings } from '../lib/types';
 import Crew from './Crew';
 import { useStore } from '../store';
@@ -13,23 +14,7 @@ export default function AdminPanel({ onOpen }: { onOpen: (id: string) => void })
 
   const sorted = [...bars].sort((a, b) => (a.scheduled_date ?? '9999').localeCompare(b.scheduled_date ?? '9999'));
 
-  /** Sposta un bar a una nuova data; se è occupata propone lo scambio */
-  const moveBar = async (id: string, date: string | null) => {
-    const bar = bars.find((x) => x.id === id);
-    if (!bar || date === bar.scheduled_date) return;
-    if (date && !isThursday(date) && !confirm(`${prettyDate(date)} non è un giovedì. Va bene lo stesso?`)) return;
-    const other = date ? bars.find((x) => x.id !== id && x.scheduled_date === date) : undefined;
-    if (other) {
-      if (!confirm(`Il ${prettyDate(date)} c'è già ${other.name}. Scambio le date dei due bar?`)) return;
-      await run(async () => {
-        await api.updateBar(other.id, { scheduled_date: null });
-        await api.updateBar(id, { scheduled_date: date });
-        await api.updateBar(other.id, { scheduled_date: bar.scheduled_date });
-      });
-      return;
-    }
-    await run(() => api.updateBar(id, { scheduled_date: date }));
-  };
+  const moveBar = (id: string, date: string | null) => move(bars, run, id, date);
   const setW = (k: keyof Settings['weights'], v: number) => { setDraft({ ...draft, weights: { ...draft.weights, [k]: v } }); setSaved(false); };
 
   return (
