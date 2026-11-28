@@ -3,8 +3,8 @@ import { api } from '../lib/api';
 import type { Profile } from '../lib/types';
 import { ROLE_DESC, ROLE_LABEL } from '../lib/types';
 import { useStore } from '../store';
-import Glass from './Glass';
-import { Lockup } from './Ornaments';
+import Sticker from './Sticker';
+import { BeerWindow, PixelSteps, PixelTrail } from './Fx';
 
 export default function Login() {
   const { run, error } = useStore();
@@ -22,25 +22,21 @@ export default function Login() {
   };
 
   return (
-    <div className="login">
-      <div className="login-poster">
-        <Lockup
-          as="h1"
-          className="login-lockup"
-          fine={['Ogni giovedì', 'un bar nuovo']}
-          title={<>Il Giovedì di Max</>}
-          sub="Voi votate, la schiuma decide."
-        />
-        <div className="login-art">
-          <svg className="orbs" viewBox="0 0 400 400" aria-hidden>
-            {[[300, 90, 70], [80, 250, 60], [330, 300, 90], [200, 360, 40], [60, 90, 26], [370, 190, 22]].map(([x, y, r], i) => (
-              <circle key={i} cx={x} cy={y} r={r} fill="url(#fade-orb)" filter="url(#stip-mid)" />
-            ))}
-          </svg>
-          <Glass tone="light" className="login-glass" />
-        </div>
+    <div className="login sec-green">
+      <PixelTrail color="#1f8a48" />
+      <PixelSteps className="ps-login" />
+      <div className="login-head">
+        <p className="kicker"><span className="dot" /> Ogni giovedì un bar nuovo.</p>
+        <h1 className="mega neon login-title">
+          <span className="nowrap-line">Il Giovedì</span>{' '}
+          <span className="nowrap-line"><BeerWindow /> di Max</span>
+          <Sticker kind="smile" size={104} className="st st-login-a" drag />
+          <Sticker kind="cap" size={84} className="st st-login-b" drag />
+          <Sticker kind="hop" size={80} className="st st-login-c" drag />
+        </h1>
+        <p className="login-tag">Voi votate, la schiuma decide.</p>
       </div>
-      <div className="login-card card dark">
+      <div className="login-card card">
         {api.mode === 'demo' ? (
           <>
             <h3>Prova come…</h3>

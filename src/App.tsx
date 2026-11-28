@@ -8,10 +8,9 @@ import Leaderboard from './components/Leaderboard';
 import AddBar from './components/AddBar';
 import AdminPanel from './components/AdminPanel';
 import BarDetail from './components/BarDetail';
-import { Cap, StippleDefs } from './components/Ornaments';
+import Sticker from './components/Sticker';
 import AccountModal from './components/AccountModal';
 import HowToVote from './components/HowToVote';
-import Cursor from './components/Cursor';
 
 type Tab = 'calendario' | 'classifica' | 'regole' | 'admin';
 
@@ -50,13 +49,12 @@ function Shell() {
     <>
       <header className={`topbar ${scrolled ? 'scrolled' : ''}`}>
         <button className="brand" onClick={() => go('calendario')} aria-label="Il Giovedì di Max">
-          <Cap size={34} className="brand-cap" />
           <span className="logo">Il Giovedì di Max</span>
+          <span className="logo-sub">Ogni giovedì un bar nuovo</span>
         </button>
         <nav className="tabs">
           {tabs.map((t, i) => (
             <button key={t.key} className={tab === t.key ? 'on' : ''} onClick={() => go(t.key)}>
-              <span className="tab-n">0{i + 1}</span>
               {t.label}
             </button>
           ))}
@@ -85,7 +83,7 @@ function Shell() {
         </div>
       )}
 
-      <main className="container page" key={tab}>
+      <main className="page" key={tab}>
         {tab === 'calendario' && (
           <>
             <CalendarView onOpen={setOpenBar} before={<AddBar />} />
@@ -93,24 +91,25 @@ function Shell() {
         )}
         {tab === 'classifica' && <Leaderboard onOpen={setOpenBar} />}
         {tab === 'regole' && <HowToVote />}
-        {tab === 'admin' && isAdmin(me.role) && <AdminPanel onOpen={setOpenBar} />}
+        {tab === 'admin' && isAdmin(me.role) && (
+          <section className="band sec-cream">
+            <div className="wrap">
+              <h2 className="mega page-title">Gestione</h2>
+              <AdminPanel onOpen={setOpenBar} />
+            </div>
+          </section>
+        )}
       </main>
 
       {account && <AccountModal onClose={() => setAccount(false)} />}
       {openBar && <BarDetail barId={openBar} onClose={() => setOpenBar(null)} />}
-      <footer className="footer dark">
-        <div className="footer-frame">
-          <Cap size={56} />
-          <span className="lk-line" />
-          <Cap size={56} />
-        </div>
-        <p className="footer-big">
-          Il Bar Bruto chiude, <em>il Giovedì di Max no.</em> Cambiano i banconi, <em>resta la compagnia.</em>
-        </p>
-        <div className="footer-frame">
-          <Cap size={56} />
-          <span className="lk-line" />
-          <Cap size={56} />
+      <footer className="band sec-blue footer">
+        <div className="wrap">
+          <p className="mega footer-big">
+            Il Bar Bruto chiude, <em>il Giovedì di Max no.</em> Cambiano i banconi, <em>resta la compagnia.</em>
+          </p>
+          <Sticker kind="mug" size={96} className="st st-foot-a" drag />
+          <Sticker kind="heart" size={70} className="st st-foot-b" drag />
         </div>
       </footer>
     </>
@@ -120,9 +119,6 @@ function Shell() {
 export default function App() {
   return (
     <StoreProvider>
-      <StippleDefs />
-      <div className="grain" aria-hidden />
-      <Cursor />
       <Shell />
     </StoreProvider>
   );

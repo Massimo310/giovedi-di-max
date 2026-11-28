@@ -6,7 +6,7 @@ import { fmtScore, scoreBar, weightOf } from '../lib/scoring';
 import { MAX_VOTE, ROLE_LABEL, canVote, isAdmin, type Scores } from '../lib/types';
 import { useStore } from '../store';
 import MugRating from './MugRating';
-import Glass from './Glass';
+import Sticker, { stickerFor, toneFor } from './Sticker';
 
 export default function BarDetail({ barId, onClose }: { barId: string; onClose: () => void }) {
   const { me, bars, ratings, profiles, settings, run } = useStore();
@@ -38,14 +38,14 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
 
   return (
     <div className="modal-bg" onClick={onClose}>
-      <div className="modal card drawer dark" role="dialog" aria-modal aria-label={bar.name} onClick={(e) => e.stopPropagation()}>
+      <div className="modal card drawer" role="dialog" aria-modal aria-label={bar.name} onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose} aria-label="Chiudi">✕</button>
 
         {!edit ? (
-          <header className="detail-head">
-            <Glass tone="dark" level={special ? 1 : (s.total ?? 0) / MAX_VOTE} className="detail-glass" />
+          <header className={`detail-head tone-${special ? 'yellow' : toneFor(bar.name)}`}>
+            <Sticker kind={special ? 'heart' : stickerFor(bar.name)} size={84} className="detail-st" />
             <div>
-              <h2>{bar.name}</h2>
+              <h2 className="mega">{bar.name}</h2>
               <p className="muted">{prettyDate(bar.scheduled_date)}{bar.address && <> · {bar.address}</>}</p>
               <p className="muted small">Proposto da {nameOf(bar.added_by)}</p>
               <div className="row">

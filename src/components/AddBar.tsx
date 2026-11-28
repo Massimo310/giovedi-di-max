@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { isThursday, nextFreeThursday, prettyDate } from '../lib/dates';
 import { canAddBar, isAdmin } from '../lib/types';
 import { useStore } from '../store';
+import Sticker from './Sticker';
 
 export default function AddBar() {
   const { me, bars, run } = useStore();
@@ -34,18 +35,23 @@ export default function AddBar() {
   };
 
   return (
-    <section className="card add-bar">
+    <section className="band sec-peri add-bar">
+      <div className="wrap">
       {!open ? (
         <div className="add-row">
-          <div>
-            <h2>Proponi un bar</h2>
-            <p className="muted">Il prossimo giovedì libero è <strong>{prettyDate(nextDate)}</strong>.</p>
-            {done && <p className="ok">{done}</p>}
-          </div>
+          <h2 className="mega blue statement">
+            Proponi
+            <span className="paren">
+              <span className="paren-text">Il prossimo giovedì libero è <strong>{prettyDate(nextDate)}</strong>.</span>
+            </span>
+            un bar
+            <Sticker kind="mug" size={96} className="st st-add" drag />
+          </h2>
+          {done && <p className="ok">{done}</p>}
           <button className="btn primary big" onClick={() => { setOpen(true); setDone(null); }}><span className="plus" aria-hidden>+</span> Aggiungi bar</button>
         </div>
       ) : (
-        <form onSubmit={submit} className="form">
+        <form onSubmit={submit} className="form card add-form">
           <h2>Nuovo bar</h2>
           <label>Nome del bar<input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} autoFocus /></label>
           <label>Indirizzo<input value={address} onChange={(e) => setAddress(e.target.value)} maxLength={120} placeholder="Via, città" /></label>
@@ -68,6 +74,7 @@ export default function AddBar() {
           </div>
         </form>
       )}
+      </div>
     </section>
   );
 }

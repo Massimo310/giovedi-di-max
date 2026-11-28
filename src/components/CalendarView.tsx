@@ -4,8 +4,8 @@ import { fmtScore, scoreBar } from '../lib/scoring';
 import { useStore } from '../store';
 import { isAdmin } from '../lib/types';
 import { moveBar } from '../lib/moveBar';
-import Glass from './Glass';
-import { Beam, BubbleColumn, Cap, Lockup } from './Ornaments';
+import Sticker, { stickerFor, toneFor } from './Sticker';
+import { BeerWindow, PixelSteps, PixelTrail } from './Fx';
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const monthFmt = new Intl.DateTimeFormat('it-IT', { month: 'long' });
@@ -125,48 +125,51 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
   };
-  const nameSize = (name: string) => `clamp(3.2rem, ${Math.min(13, 125 / Math.max(name.length, 6))}vw, 10rem)`;
+  const nameSize = (name: string) => `clamp(3.4rem, ${Math.min(15, 150 / Math.max(name.length + 3, 7))}vw, 12rem)`;
+  /** Nome del bar con la finestrella di birra incastrata dopo la prima parola */
+  const heroWords = (name: string) => {
+    const w = name.split(' ');
+    const cut = w.length > 1 ? 1 : w.length;
+    return (
+      <>
+        {w.slice(0, cut).join(' ')} <BeerWindow /> {w.slice(cut).join(' ')}
+      </>
+    );
+  };
 
   return (
     <>
-      {next && (
-        <section
-          className={`hero dark ${next.votable === false ? 'is-special' : ''}`}
-          onClick={() => onOpen(next.id)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpen(next.id)}
-        >
-          <Lockup
-            className="hero-lockup"
-            fine={[next.scheduled_date === today ? 'STASERA' : 'PROSSIMO GIOVEDÌ', 'Il Giovedì di Max']}
-            title={next.name}
-            titleStyle={{ fontSize: nameSize(next.name) }}
-            sub={prettyDate(next.scheduled_date)}
-          />
-          <div className="stage">
-            <div className="side">
-              <Cap size={74} className="side-cap" />
-              <Beam />
-              <BubbleColumn />
-            </div>
-            <Glass tone="dark" className="hero-glass" />
-            <div className="side">
-              <Cap size={74} className="side-cap" />
-              <Beam />
-              <BubbleColumn />
-            </div>
-          </div>
-          <svg className="hill" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden>
-            <path d="M0 240 V110 C220 30 380 10 500 10 C620 10 780 30 1000 110 V240 Z" fill="url(#fade-up)" filter="url(#stip-mid)" />
-          </svg>
-          <div className="hero-bottom">
+      {next ? (
+        <section className={`band sec-green hero ${next.votable === false ? 'is-special' : ''}`}>
+          <PixelTrail color="#1f8a48" />
+          <PixelSteps className="ps-hero" />
+          <div className="wrap hero-wrap">
+            <p className="kicker">
+              <span className="dot" /> {next.scheduled_date === today ? 'STASERA' : 'PROSSIMO GIOVEDÌ'} · {prettyDate(next.scheduled_date)}
+            </p>
+            <h2 className="mega neon hero-title" style={{ fontSize: nameSize(next.name) }}>
+              <button className="hero-name" onClick={() => onOpen(next.id)}>
+                {heroWords(next.name)}
+              </button>
+              <Sticker kind="smile" size={92} className="st st-hero-a" drag />
+              <Sticker kind={next.votable === false ? 'heart' : stickerFor(next.name)} size={86} className="st st-hero-b" drag />
+            </h2>
+            {(next.address || next.notes) && <p className="hero-sub">{next.address || next.notes}</p>}
             <Countdown iso={next.scheduled_date!} />
-            <div className="hero-chips">
+            <div className="hero-cta">
+              <button className="btn split" onClick={() => onOpen(next.id)}>
+                <span>Scheda del bar</span><i aria-hidden>▶</i>
+              </button>
               {next.votable === false && <span className="chip special">Serata speciale</span>}
               {next.has_foosball && <span className="chip foos">Biliardino</span>}
-              {next.address && <span className="chip">{next.address}</span>}
             </div>
+          </div>
+        </section>
+      ) : (
+        <section className="band sec-green hero">
+          <PixelTrail color="#1f8a48" />
+          <div className="wrap hero-wrap">
+            <h2 className="mega neon hero-title">Il Giovedì <BeerWindow /> di Max</h2>
           </div>
         </section>
       )}
@@ -174,25 +177,35 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
       {before}
 
       {later.length > 0 && (
-        <section className="next-list">
-          {later.map((b) => (
-            <button key={b.id} className="next-row" onClick={() => onOpen(b.id)}>
-              <span className="next-when">{shortDate(b.scheduled_date)}</span>
-              <strong>{b.name}</strong>
-              <span className="next-tags">
-                {b.votable === false && <span className="chip special">Serata speciale</span>}
-                {b.has_foosball && <span className="chip foos">Biliardino</span>}
-              </span>
-              <span className="next-arrow" aria-hidden>→</span>
-            </button>
-          ))}
+        <section className="band sec-green cards-band">
+          <div className="wrap">
+            <h2 className="mega neon section-title">Prossimi giovedì</h2>
+            <div className="cards">
+              {later.map((b, i) => (
+                <button key={b.id} className={`bcard tone-${b.votable === false ? 'yellow' : toneFor(b.name)}`} style={{ ['--rot' as string]: `${[-4, 3, -2, 4][i % 4]}deg` }} onClick={() => onOpen(b.id)}>
+                  <span className="bcard-art">
+                    <PixelSteps className="ps-card" />
+                    <Sticker kind={b.votable === false ? 'heart' : stickerFor(b.name)} size={104} />
+                    <span className="bcard-title">{b.name}</span>
+                  </span>
+                  <span className="bcard-body">
+                    <b>{shortDate(b.scheduled_date)}</b>
+                    {b.address ? ` · ${b.address}` : ''}
+                    {b.votable === false && <> · Serata speciale</>}
+                    {b.has_foosball && <> · Biliardino</>}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 
-      <section className="calendar">
+      <section className="band sec-cream">
+      <div className="wrap calendar">
         <div className="cal-head">
-          <h2 className="cal-title">
-            <span className="script">{monthFmt.format(cursor)}</span> <span className="lk-box">{yearFmt.format(cursor)}</span>
+          <h2 className="mega cal-title">
+            {monthFmt.format(cursor)} <span className="cal-year">{yearFmt.format(cursor)}</span>
           </h2>
           <div className="row nowrap">
             <button className="btn round" data-nav="-1" onClick={() => move(-1)} aria-label="Mese precedente">←</button>
@@ -231,16 +244,8 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
           })}
         </div>
         {canDrag && <p className="cal-hint">Trascina un bar su un altro giorno per spostarlo. Se il giorno è occupato, i due bar si scambiano.</p>}
-      </section>
-
-      {drag && (
-        <div className="drag-ghost" style={{ transform: `translate3d(${drag.x}px, ${drag.y}px, 0)` }} aria-hidden>
-          {drag.name}
-        </div>
-      )}
-
       {unscheduled.length > 0 && (
-        <section className="card">
+        <div className="card unscheduled">
           <h3>Da programmare</h3>
           <ul className="plain">
             {unscheduled.map((b) => (
@@ -251,8 +256,17 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
               </li>
             ))}
           </ul>
-        </section>
+        </div>
       )}
+      </div>
+      </section>
+
+      {drag && (
+        <div className="drag-ghost" style={{ transform: `translate3d(${drag.x}px, ${drag.y}px, 0)` }} aria-hidden>
+          {drag.name}
+        </div>
+      )}
+
     </>
   );
 }
