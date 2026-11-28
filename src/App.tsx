@@ -49,7 +49,10 @@ function Shell() {
     <>
       <header className={`topbar ${scrolled ? 'scrolled' : ''}`}>
         <button className="brand" onClick={() => go('calendario')} aria-label="Il Giovedì di Max">
-          <span className="logo">Il Giovedì di Max</span>
+          <span className="logo">
+            <span className="logo-il">Il</span>
+            Giovedì di Max
+          </span>
         </button>
         <nav className="tabs">
           {tabs.map((t, i) => (
