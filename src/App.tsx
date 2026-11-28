@@ -51,7 +51,7 @@ function Shell() {
         <button className="brand" onClick={() => go('calendario')} aria-label="Il Giovedì di Max">
           <span className="logo" aria-hidden>
             <span className="logo-il">Il</span>
-            Gi<Sticker kind="cap" size={40} className="logo-cap" />vedì di Max
+            Gi<Sticker kind="smile" size={40} className="logo-cap" />vedì di Max
           </span>
         </button>
         <nav className="tabs">
