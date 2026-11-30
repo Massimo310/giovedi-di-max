@@ -62,11 +62,11 @@ export const CATEGORIES: Category[] = [
   },
   {
     key: 'birra',
-    label: 'Qualità birra',
+    label: 'Qualità dell’alcol',
     emoji: '🍺',
-    description: 'La protagonista: com’è la birra che ti portano.',
-    lookFor: ['Scelta alla spina e in bottiglia', 'Temperatura e freschezza', 'Come viene spillata (la schiuma conta!)'],
+    description: 'La protagonista: com’è quello che ti versano, birra, vino o cocktail.',
+    lookFor: ['Scelta di birre, vini e cocktail', 'Temperatura e freschezza', 'Come viene servito (spillatura, dosi, bicchiere)'],
     low: 'Acqua tiepida con le bollicine',
-    high: 'Spillata da manuale, la sogni la notte',
+    high: 'Servito da manuale, lo sogni la notte',
   },
 ];
