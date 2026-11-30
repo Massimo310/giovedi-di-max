@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { START_DATE, nextFreeThursday, fromISO, isRateable, isVisited, pad, prettyDate, toISO, todayISO } from '../lib/dates';
 import { fmtScore, scoreBar } from '../lib/scoring';
 import { useStore } from '../store';
-import { canAddBar, canSchedule } from '../lib/types';
+import { canAddBar, canSchedule, type Bar } from '../lib/types';
 import { moveBar } from '../lib/moveBar';
 import Sticker, { stickerFor } from './Sticker';
 import { InlineMug, PixelSteps, PixelTrail } from './Fx';
@@ -15,6 +15,8 @@ const yearFmt = new Intl.DateTimeFormat('it-IT', { year: 'numeric' });
 const START_HOUR = 21;
 /** bersaglio del trascinamento: la sezione dei proposti (toglie la data) */
 const UNSCHEDULE = 'proposti';
+/** bar visibili per gruppo prima di «Vedi tutti» */
+const PREVIEW = 3;
 
 function Countdown({ iso }: { iso: string }) {
   const [now, setNow] = useState(() => Date.now());
@@ -77,6 +79,13 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
     .slice(0, 4);
   const proposed = bars.filter((b) => !b.scheduled_date).sort((a, b) => a.created_at.localeCompare(b.created_at));
   const nameOf = (id: string | null) => profiles.find((p) => p.id === id)?.name ?? '—';
+  // in calendario: prima i prossimi (dal più vicino), poi quelli già fatti (dal più recente)
+  const scheduled = [
+    ...bars.filter((b) => b.scheduled_date && b.scheduled_date >= today).sort((a, b) => a.scheduled_date!.localeCompare(b.scheduled_date!)),
+    ...bars.filter((b) => b.scheduled_date && b.scheduled_date < today).sort((a, b) => b.scheduled_date!.localeCompare(a.scheduled_date!)),
+  ];
+  const [showAll, setShowAll] = useState(false);
+  const hidden = Math.max(0, proposed.length - PREVIEW) + Math.max(0, scheduled.length - PREVIEW);
   const [next] = upcoming;
   const launch = !bars.some((b) => b.scheduled_date && b.scheduled_date < today);
   const freeDate = launch && today < START_DATE ? START_DATE : nextFreeThursday(bars);
@@ -140,6 +149,44 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
       <>
         {w.slice(0, cut).join(' ')} <InlineMug /> {w.slice(cut).join(' ')}
       </>
+    );
+  };
+
+  const card = (b: Bar) => {
+    const past = isVisited(b);
+    return (
+      <li key={b.id} className={`card proposed-card ${b.scheduled_date ? 'is-set' : ''} ${past ? 'is-past' : ''} ${drag?.id === b.id ? 'lifted' : ''}`}>
+        {b.scheduled_date && <span className={`chip ${past ? '' : 'foos'}`}>{past ? 'Fatto · ' : ''}{prettyDate(b.scheduled_date)}</span>}
+        <button
+          className={`proposed-name ${canDrag ? 'can-drag' : ''}`}
+          onPointerDown={(e) => startDrag(e, b.id, b.name)}
+          onClick={() => !justDragged.current && onOpen(b.id)}
+          title={canDrag ? `${b.name} · trascinalo su un giorno` : b.name}
+        >
+          {b.name}
+        </button>
+        {b.address && <p className="muted small">{b.address}</p>}
+        {b.notes && <p className="proposed-notes">“{b.notes}”</p>}
+        <p className="muted small">Proposto da {nameOf(b.added_by)}</p>
+        {canDrag && !past && (
+          <div className="row proposed-actions">
+            {!b.scheduled_date ? (
+              <button className="btn primary sm" onClick={() => moveBar(bars, run, b.id, nextFreeThursday(bars))}>
+                Metti {prettyDate(nextFreeThursday(bars))}
+              </button>
+            ) : (
+              <button className="btn ghost sm" onClick={() => moveBar(bars, run, b.id, null)}>Togli la data</button>
+            )}
+            <input
+              type="date"
+              className="date-input"
+              aria-label={`Data di ${b.name}`}
+              value={b.scheduled_date ?? ''}
+              onChange={(e) => e.target.value && moveBar(bars, run, b.id, e.target.value)}
+            />
+          </div>
+        )}
+      </li>
     );
   };
 
@@ -209,49 +256,36 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
         <div className="wrap">
           <div className="proposed-head">
             <h2 className="mega proposed-title">
-              Bar proposti <span className="proposed-count">{proposed.length}</span>
+              Bar proposti <span className="proposed-count">{bars.length}</span>
             </h2>
             <p className="proposed-sub">
               {canDrag
                 ? 'Dagli una data oppure trascinalo su un giorno del calendario. Per togliere la data a un bar, trascinalo qui.'
-                : 'Qui finiscono i bar proposti. La data la decidono Max e i co-founder.'}
+                : 'Tutti i bar proposti. La data la decidono Max e i co-founder.'}
             </p>
           </div>
+
+          <h3 className="proposed-group">Da mettere in calendario <span>{proposed.length}</span></h3>
           {proposed.length === 0 ? (
             <p className="proposed-empty">Nessun bar in attesa.{mayAdd && <> <button className="link" onClick={() => window.dispatchEvent(new Event('open-addbar'))}>Proponine uno</button>.</>}</p>
           ) : (
-            <ul className="proposed-grid">
-              {proposed.map((b) => (
-                <li key={b.id} className={`card proposed-card ${drag?.id === b.id ? 'lifted' : ''}`}>
-                  <button
-                    className={`proposed-name ${canDrag ? 'can-drag' : ''}`}
-                    onPointerDown={(e) => startDrag(e, b.id, b.name)}
-                    onClick={() => !justDragged.current && onOpen(b.id)}
-                    title={canDrag ? `${b.name} · trascinalo su un giorno` : b.name}
-                  >
-                    {b.name}
-                  </button>
-                  {b.address && <p className="muted small">{b.address}</p>}
-                  {b.notes && <p className="proposed-notes">“{b.notes}”</p>}
-                  <p className="muted small">Proposto da {nameOf(b.added_by)}</p>
-                  {canDrag && (
-                    <div className="row proposed-actions">
-                      <button className="btn primary sm" onClick={() => moveBar(bars, run, b.id, nextFreeThursday(bars))}>
-                        Metti {prettyDate(nextFreeThursday(bars))}
-                      </button>
-                      <input
-                        type="date"
-                        className="date-input"
-                        aria-label={`Data di ${b.name}`}
-                        value=""
-                        onChange={(e) => e.target.value && moveBar(bars, run, b.id, e.target.value)}
-                      />
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <ul className="proposed-grid">{(showAll ? proposed : proposed.slice(0, PREVIEW)).map(card)}</ul>
           )}
+
+          {scheduled.length > 0 && (
+            <>
+              <h3 className="proposed-group">In calendario <span>{scheduled.length}</span></h3>
+              <ul className="proposed-grid">{(showAll ? scheduled : scheduled.slice(0, PREVIEW)).map(card)}</ul>
+            </>
+          )}
+
+          {hidden > 0 || showAll ? (
+            <div className="proposed-more">
+              <button className="btn big" onClick={() => setShowAll(!showAll)}>
+                {showAll ? 'Mostra meno' : `Vedi tutti i bar (+${hidden})`}
+              </button>
+            </div>
+          ) : null}
         </div>
       </section>
 

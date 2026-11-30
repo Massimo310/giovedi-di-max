@@ -527,3 +527,8 @@ p.howto-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; te
 .seg button + button { border-left: 2px solid var(--ink); }
 .seg button.on { background: var(--blue); color: var(--white); }
 .seg button:focus-visible { outline: 3px solid var(--pink); outline-offset: -3px; }
+.proposed-group { display: flex; align-items: center; gap: 0.6rem; margin: 2rem 0 1rem; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.proposed-head + .proposed-group { margin-top: 0; }
+.proposed-group span { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; border-radius: 999px; background: var(--ink); color: var(--yellow); font-size: 0.75rem; }
+.proposed-card.is-past { background: var(--cream); box-shadow: 0 3px 0 var(--ink); }
+.proposed-more { display: flex; justify-content: center; margin-top: 2rem; }
