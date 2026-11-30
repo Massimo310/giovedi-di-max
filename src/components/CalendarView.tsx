@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { START_DATE, nextFreeThursday, fromISO, isRateable, isVisited, pad, prettyDate, toISO, todayISO } from '../lib/dates';
+import { START_DATE, nextFreeThursday, thursdayOnOrAfter, fromISO, isRateable, isVisited, pad, prettyDate, toISO, todayISO } from '../lib/dates';
 import { fmtScore, scoreBar } from '../lib/scoring';
 import { useStore } from '../store';
 import { canAddBar, canSchedule, type Bar } from '../lib/types';
@@ -86,9 +86,15 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
   ];
   const [showAll, setShowAll] = useState(false);
   const hidden = Math.max(0, proposed.length - PREVIEW) + Math.max(0, scheduled.length - PREVIEW);
-  const [next] = upcoming;
   const launch = !bars.some((b) => b.scheduled_date && b.scheduled_date < today);
-  const freeDate = launch && today < START_DATE ? START_DATE : nextFreeThursday(bars);
+  // il giovedì in arrivo (oggi, se è giovedì): la home parla solo di quello
+  const thisThu = (() => {
+    const t = toISO(thursdayOnOrAfter(new Date()));
+    return t < START_DATE ? START_DATE : t;
+  })();
+  const next = upcoming.find((b) => b.scheduled_date === thisThu);
+  const later = upcoming.find((b) => b.scheduled_date! > thisThu);
+  const freeDate = thisThu;
   const mayAdd = !!me && canAddBar(me.role);
 
   const move = (n: number) => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + n, 1));
@@ -219,24 +225,21 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
           </div>
         </section>
       ) : (
-        <section className="band sec-green hero hero-empty">
+        <section className="band sec-green hero hero-empty hero-alarm">
           <PixelTrail color="#1f8a48" />
           <PixelSteps className="ps-hero" />
           <div className="wrap hero-wrap">
-            <p className="kicker">
-              <span className="dot" /> {launch ? `SI PARTE ${prettyDate(freeDate).toUpperCase()}` : `PROSSIMO GIOVEDÌ · ${prettyDate(freeDate)}`}
+            <p className="kicker alarm">
+              <span className="dot" /> ALLARME · {launch ? `SI PARTE ${prettyDate(freeDate).toUpperCase()}` : `PROSSIMO GIOVEDÌ · ${prettyDate(freeDate)}`}
             </p>
             <h2 className="mega neon hero-title empty-title">
-              {launch ? 'Il primo bar?' : 'Il prossimo bar?'} <InlineMug /> <span className="nowrap-line">Decidi tu.</span>
+              Oddio, giovedì <InlineMug /> <span className="nowrap-line">è vuoto!</span>
               <Sticker kind="spark" size={86} className="st st-hero-b" drag />
               <Sticker kind="smile" size={92} className="st st-hero-a" drag />
             </h2>
             <p className="hero-sub">
-              {mayAdd
-                ? launch
-                  ? 'Il calendario è ancora vuoto: proponi il bar da cui iniziare.'
-                  : 'Nessun bar in calendario per giovedì: proponine uno.'
-                : 'Il prossimo bar arriva presto.'}
+              {mayAdd ? 'Nessun bar in calendario per giovedì: proponine uno, subito.' : 'Nessun bar ancora per giovedì: Max ci sta lavorando.'}
+              {later && <> Poi: {later.name}, {prettyDate(later.scheduled_date)}.</>}
             </p>
             <Countdown iso={freeDate} />
             {mayAdd && (

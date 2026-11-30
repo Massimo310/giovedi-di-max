@@ -103,6 +103,9 @@ code { font-weight: 800; background: var(--yellow); color: var(--ink); padding: 
 .empty-title { font-size: clamp(3.6rem, 10.5vw, 10rem); text-wrap: balance; }
 .hero-empty .st-hero-a { left: -6%; top: 60%; }
 .hero-empty .st-hero-b { right: -4%; top: -14%; }
+.kicker.alarm { background: var(--danger); color: var(--white); animation: alarm-shake 2.4s ease-in-out infinite; }
+.kicker.alarm .dot { background: var(--yellow); animation-duration: 0.6s; }
+@keyframes alarm-shake { 0%, 84%, 100% { translate: 0; } 87% { translate: -4px; } 90% { translate: 4px; } 93% { translate: -3px; } 96% { translate: 3px; } }
 
 /* ----- bottoni a pillola ----- */
 .btn {
