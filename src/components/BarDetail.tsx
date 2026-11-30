@@ -3,7 +3,8 @@ import { api } from '../lib/api';
 import { CATEGORIES } from '../lib/categories';
 import { isRateable, isThursday, prettyDate } from '../lib/dates';
 import { fmtScore, scoreBar, weightOf } from '../lib/scoring';
-import { MAX_VOTE, ROLE_LABEL, canVote, isAdmin, type Scores } from '../lib/types';
+import { MAX_VOTE, ROLE_LABEL, canSchedule, canVote, isAdmin, type Scores } from '../lib/types';
+import { moveBar } from '../lib/moveBar';
 import { useStore } from '../store';
 import MugRating from './MugRating';
 import Sticker, { stickerFor, toneFor } from './Sticker';
@@ -59,6 +60,23 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
           <EditBar barId={bar.id} onDone={() => setEdit(false)} />
         )}
         {bar.notes && !edit && <p className="notes">“{bar.notes}”</p>}
+
+        {canSchedule(me.role) && !edit && (
+          <div className="row schedule-row">
+            <label className="schedule-label">
+              Data
+              <input
+                type="date"
+                className="date-input"
+                value={bar.scheduled_date ?? ''}
+                onChange={(e) => e.target.value && moveBar(bars, run, bar.id, e.target.value)}
+              />
+            </label>
+            {bar.scheduled_date && (
+              <button className="btn ghost sm" onClick={() => moveBar(bars, run, bar.id, null)}>Rimetti tra i proposti</button>
+            )}
+          </div>
+        )}
 
         {admin && !edit && (
           <div className="row admin-actions">
@@ -121,9 +139,13 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
         )}
 
         {special && (
-          <p className="special-note">Qui non si vota: il Bruto non si giudica, si ricorda. 🍻</p>
+          <p className="special-note">Qui non si vota: è una serata speciale, fuori gara. 🍻</p>
         )}
-        {!special && !visited && <p className="muted">Si potrà votare dalla sera di {prettyDate(bar.scheduled_date)}.</p>}
+        {!special && !visited && (
+          <p className="muted">
+            {bar.scheduled_date ? `Si potrà votare dalla sera di ${prettyDate(bar.scheduled_date)}.` : 'È tra i bar proposti: si vota dopo la serata, quando avrà una data.'}
+          </p>
+        )}
 
         {visited && others.length > 0 && (
           <section>

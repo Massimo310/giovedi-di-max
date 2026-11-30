@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { START_DATE, nextFreeThursday, fromISO, isRateable, isVisited, pad, prettyDate, toISO, todayISO } from '../lib/dates';
 import { fmtScore, scoreBar } from '../lib/scoring';
 import { useStore } from '../store';
-import { canAddBar, isAdmin } from '../lib/types';
+import { canAddBar, canSchedule } from '../lib/types';
 import { moveBar } from '../lib/moveBar';
 import Sticker, { stickerFor } from './Sticker';
 import { InlineMug, PixelSteps, PixelTrail } from './Fx';
@@ -13,6 +13,8 @@ const yearFmt = new Intl.DateTimeFormat('it-IT', { year: 'numeric' });
 
 /** Ora a cui parte la serata, per il conto alla rovescia */
 const START_HOUR = 21;
+/** bersaglio del trascinamento: la sezione dei proposti (toglie la data) */
+const UNSCHEDULE = 'proposti';
 
 function Countdown({ iso }: { iso: string }) {
   const [now, setNow] = useState(() => Date.now());
@@ -73,7 +75,8 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
     .filter((b) => b.scheduled_date && b.scheduled_date >= today)
     .sort((a, b) => a.scheduled_date!.localeCompare(b.scheduled_date!))
     .slice(0, 4);
-  const unscheduled = bars.filter((b) => !b.scheduled_date);
+  const proposed = bars.filter((b) => !b.scheduled_date).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const nameOf = (id: string | null) => profiles.find((p) => p.id === id)?.name ?? '—';
   const [next] = upcoming;
   const launch = !bars.some((b) => b.scheduled_date && b.scheduled_date < today);
   const freeDate = launch && today < START_DATE ? START_DATE : nextFreeThursday(bars);
@@ -81,8 +84,8 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
 
   const move = (n: number) => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + n, 1));
 
-  // ----- trascina un bar su un altro giorno (solo Founder) -----
-  const canDrag = !!me && isAdmin(me.role);
+  // ----- trascina un bar su un altro giorno (Founder e co-founder) -----
+  const canDrag = !!me && canSchedule(me.role);
   const [drag, setDrag] = useState<{ id: string; name: string; x: number; y: number } | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const justDragged = useRef(false);
@@ -99,7 +102,7 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
       active = true;
       setDrag({ id, name, x: ev.clientX, y: ev.clientY });
       const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
-      target = el?.closest<HTMLElement>('[data-iso]')?.dataset.iso ?? null;
+      target = el?.closest<HTMLElement>('[data-iso]')?.dataset.iso ?? (el?.closest('[data-unschedule]') ? UNSCHEDULE : null);
       setOver(target);
       // tenendo il bar sopra le frecce si cambia mese
       const nav = Number(el?.closest<HTMLElement>('[data-nav]')?.dataset.nav ?? 0);
@@ -120,7 +123,7 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
       if (active) {
         justDragged.current = true;
         setTimeout(() => (justDragged.current = false), 50);
-        if (target) moveBar(bars, run, id, target);
+        if (target) moveBar(bars, run, id, target === UNSCHEDULE ? null : target);
       }
     };
     document.body.classList.add('dragging');
@@ -202,6 +205,56 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
 
       {before}
 
+      <section className={`band sec-yellow proposed ${drag && over === UNSCHEDULE ? 'drop' : ''}`} data-unschedule id="proposti">
+        <div className="wrap">
+          <div className="proposed-head">
+            <h2 className="mega proposed-title">
+              Bar proposti <span className="proposed-count">{proposed.length}</span>
+            </h2>
+            <p className="proposed-sub">
+              {canDrag
+                ? 'Dagli una data oppure trascinalo su un giorno del calendario. Per togliere la data a un bar, trascinalo qui.'
+                : 'Qui finiscono i bar proposti. La data la decidono Max e i co-founder.'}
+            </p>
+          </div>
+          {proposed.length === 0 ? (
+            <p className="proposed-empty">Nessun bar in attesa.{mayAdd && <> <button className="link" onClick={() => window.dispatchEvent(new Event('open-addbar'))}>Proponine uno</button>.</>}</p>
+          ) : (
+            <ul className="proposed-grid">
+              {proposed.map((b) => (
+                <li key={b.id} className={`card proposed-card ${drag?.id === b.id ? 'lifted' : ''}`}>
+                  <button
+                    className={`proposed-name ${canDrag ? 'can-drag' : ''}`}
+                    onPointerDown={(e) => startDrag(e, b.id, b.name)}
+                    onClick={() => !justDragged.current && onOpen(b.id)}
+                    title={canDrag ? `${b.name} · trascinalo su un giorno` : b.name}
+                  >
+                    {b.name}
+                  </button>
+                  {b.address && <p className="muted small">{b.address}</p>}
+                  {b.notes && <p className="proposed-notes">“{b.notes}”</p>}
+                  <p className="muted small">Proposto da {nameOf(b.added_by)}</p>
+                  {canDrag && (
+                    <div className="row proposed-actions">
+                      <button className="btn primary sm" onClick={() => moveBar(bars, run, b.id, nextFreeThursday(bars))}>
+                        Metti {prettyDate(nextFreeThursday(bars))}
+                      </button>
+                      <input
+                        type="date"
+                        className="date-input"
+                        aria-label={`Data di ${b.name}`}
+                        value=""
+                        onChange={(e) => e.target.value && moveBar(bars, run, b.id, e.target.value)}
+                      />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
       <section className="band sec-cream">
       <div className="wrap calendar">
         <div className="cal-head">
@@ -244,21 +297,7 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
             );
           })}
         </div>
-        {canDrag && <p className="cal-hint">Trascina un bar su un altro giorno per spostarlo. Se il giorno è occupato, i due bar si scambiano.</p>}
-      {unscheduled.length > 0 && (
-        <div className="card unscheduled">
-          <h3>Da programmare</h3>
-          <ul className="plain">
-            {unscheduled.map((b) => (
-              <li key={b.id}>
-                <button className={`link ${canDrag ? 'can-drag' : ''}`} onPointerDown={(e) => startDrag(e, b.id, b.name)} onClick={() => !justDragged.current && onOpen(b.id)}>
-                  {b.name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        {canDrag && <p className="cal-hint">Trascina un bar su un altro giorno per spostarlo: se è occupato, i due bar si scambiano. Trascinalo su «Bar proposti» per togliergli la data.</p>}
       </div>
       </section>
 

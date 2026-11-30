@@ -139,3 +139,31 @@ create policy "admin impostazioni" on public.settings for update to authenticate
 --     update public.profiles set role = 'admin', name = 'Max'
 --     where username = 'max';
 -- =====================================================================
+
+-- =====================================================================
+--  30/11 · Bar proposti senza data. Founder e co-founder li mettono in calendario.
+-- =====================================================================
+drop policy if exists "proponi bar" on public.bars;
+create policy "proponi bar" on public.bars for insert to authenticated
+  with check (
+    public.my_role() in ('admin', 'cofounder', 'fedelissimo', 'occasionale') and added_by = auth.uid()
+    and (scheduled_date is null or public.my_role() in ('admin', 'cofounder'))
+  );
+
+drop policy if exists "admin modifica bar" on public.bars;
+create policy "calendario bar" on public.bars for update to authenticated
+  using (public.my_role() in ('admin', 'cofounder'));
+
+-- I co-founder possono cambiare solo la data
+create or replace function public.protect_bar() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and coalesce(public.my_role()::text, '') <> 'admin'
+     and (to_jsonb(new) - 'scheduled_date') is distinct from (to_jsonb(old) - 'scheduled_date') then
+    raise exception 'I co-founder possono cambiare solo la data';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.protect_bar() from public, anon, authenticated;
+create trigger bars_protect_fields
+  before update on public.bars for each row execute function public.protect_bar();

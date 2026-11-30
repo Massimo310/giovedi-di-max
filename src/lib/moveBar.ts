@@ -2,7 +2,7 @@ import { api } from './api';
 import { isThursday, prettyDate } from './dates';
 import type { Bar } from './types';
 
-/** Sposta un bar a una nuova data; se è occupata propone lo scambio. Solo per il Founder. */
+/** Sposta un bar a una nuova data; se è occupata propone lo scambio. Per Founder e co-founder. */
 export async function moveBar(bars: Bar[], run: (fn: () => Promise<unknown>) => Promise<boolean>, id: string, date: string | null) {
   const bar = bars.find((x) => x.id === id);
   if (!bar || date === bar.scheduled_date) return;

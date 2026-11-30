@@ -18,7 +18,7 @@ export interface Bar {
   added_by: string | null;
   scheduled_date: string | null; // YYYY-MM-DD
   has_foosball: boolean;
-  /** false = serata speciale (es. Bar Bruto): niente voti, niente classifica */
+  /** false = serata speciale: niente voti, niente classifica */
   votable: boolean;
   created_at: string;
 }
@@ -54,7 +54,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 export const ROLE_DESC: Record<Role, string> = {
   admin: 'Gestisce calendario, bar e compagnia',
-  cofounder: 'Il nucleo storico: propone bar e vota, voto pieno',
+  cofounder: 'Il nucleo storico: propone bar, li mette in calendario e vota, voto pieno',
   fedelissimo: 'Viene spesso: il suo voto pesa di più',
   occasionale: 'Viene ogni tanto: voto con peso ridotto',
   ospite: 'Può solo guardare classifica e calendario',
@@ -63,6 +63,8 @@ export const ROLE_DESC: Record<Role, string> = {
 export const canVote = (r: Role) => r !== 'ospite';
 export const canAddBar = (r: Role) => r !== 'ospite';
 export const isAdmin = (r: Role) => r === 'admin';
+/** Chi mette i bar in calendario e ne cambia le date: Founder e co-founder */
+export const canSchedule = (r: Role) => r === 'admin' || r === 'cofounder';
 
 /** Scala dei voti: da 1 a MAX_VOTE boccali */
 export const MAX_VOTE = 10;

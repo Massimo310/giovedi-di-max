@@ -87,7 +87,7 @@ export default function HowToVote() {
       <Sticker kind="heart" size={90} className="st st-special" drag />
         <h2 className="mega">Serate speciali</h2>
         <p>
-          Alcune serate non si votano: sono quelle che non vanno in gara, come le ultime al <strong>Bar Bruto</strong>.
+          Alcune serate non si votano: sono <strong>fuori gara</strong>.
           Nel calendario le riconosci perché sono dorate.
         </p>
       </div>

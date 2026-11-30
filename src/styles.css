@@ -503,3 +503,22 @@ p.howto-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; te
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Bar proposti (home) ---------- */
+.proposed { transition: background 0.2s var(--ease); }
+.proposed.drop { background: var(--neon); }
+.proposed-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; flex-wrap: wrap; margin-bottom: 1.6rem; }
+.proposed-title { font-size: clamp(3rem, 9vw, 7rem); }
+.proposed-count { display: inline-grid; place-items: center; min-width: 1.3em; height: 1.3em; padding: 0 0.2em; font-size: 0.45em; vertical-align: middle; border-radius: 999px; background: var(--ink); color: var(--yellow); }
+.proposed-sub { max-width: 34ch; margin: 0; font-weight: 600; }
+.proposed-empty { font-size: 1.2rem; font-weight: 600; margin: 0; }
+.proposed-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+.proposed-card { display: flex; flex-direction: column; gap: 0.35rem; }
+.proposed-card p { margin: 0; }
+.proposed-card.lifted { opacity: 0.4; }
+.proposed-name { all: unset; cursor: pointer; font-family: var(--display); text-transform: uppercase; font-size: 2rem; line-height: 0.95; color: var(--green); }
+.proposed-name.can-drag { cursor: grab; touch-action: none; }
+.proposed-notes { font-style: italic; }
+.proposed-actions { margin-top: auto; padding-top: 0.6rem; gap: 0.5rem; flex-wrap: wrap; }
+.schedule-row { align-items: center; gap: 0.6rem; margin: 0.8rem 0; }
+.schedule-label { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; }

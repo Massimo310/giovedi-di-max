@@ -22,7 +22,8 @@ export interface Api {
   resetUserPassword(userId: string, password: string): Promise<void>;
   deleteUser(userId: string): Promise<void>;
   listBars(): Promise<Bar[]>;
-  addBar(input: NewBar, scheduled_date: string): Promise<Bar>;
+  /** senza data il bar resta tra i proposti */
+  addBar(input: NewBar, scheduled_date: string | null): Promise<Bar>;
   updateBar(id: string, patch: Partial<Omit<Bar, 'id'>>): Promise<void>;
   deleteBar(id: string): Promise<void>;
   listRatings(): Promise<Rating[]>;

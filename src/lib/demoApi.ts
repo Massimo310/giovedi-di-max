@@ -42,8 +42,7 @@ function seed(): DB {
     mk('b1', 'Il Luppolo Ribelle', 'Via dei Mastri 12', -3, true, 'max'),
     mk('b2', 'Schiuma & Co.', 'Piazza Garibaldi 4', -2, false, 'luca'),
     mk('b3', 'The Hoppy Owl', 'Corso Italia 88', -1, true, 'giulia'),
-    { ...mk('b4', 'Bar Bruto', '', 0, false, 'max'), votable: false, notes: 'Serata speciale' },
-    { ...mk('b5', 'Bar Bruto', '', 1, false, 'max'), votable: false, notes: 'L’ultima sera al Bruto' },
+    { ...mk('b4', 'Birrificio del Porto', 'Molo 3', 0, false, 'giulia'), scheduled_date: null, notes: 'Hanno 20 spine' },
   ];
   const r = (bar_id: string, user_id: string, vals: number[], comment = ''): Rating => ({
     bar_id, user_id, comment, updated_at: now,
@@ -158,7 +157,9 @@ export function createDemoApi(): Api {
       return bar;
     },
     async updateBar(id, patch) {
-      if (need().role !== 'admin') throw new Error('Solo l’admin può modificare i bar');
+      const u = need();
+      const onlyDate = Object.keys(patch).every((k) => k === 'scheduled_date');
+      if (u.role !== 'admin' && !(u.role === 'cofounder' && onlyDate)) throw new Error('Solo l’admin può modificare i bar');
       const b = db.bars.find((x) => x.id === id);
       if (b) Object.assign(b, patch);
       save();
