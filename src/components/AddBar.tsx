@@ -13,6 +13,7 @@ export default function AddBar() {
   const [notes, setNotes] = useState('');
   const [done, setDone] = useState<string | null>(null);
   const [pick, setPick] = useState('');
+  const [now, setNow] = useState(false); // true = metto subito la data
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
     const go = () => {
@@ -27,11 +28,12 @@ export default function AddBar() {
   if (!me || !canAddBar(me.role)) return null;
   const nextDate = nextFreeThursday(bars);
   const scheduler = canSchedule(me.role);
-  const clash = pick ? bars.find((b) => b.scheduled_date === pick) : undefined;
+  const withDate = scheduler && now;
+  const date = withDate ? pick || nextDate : null;
+  const clash = date ? bars.find((b) => b.scheduled_date === date) : undefined;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const date = scheduler && pick ? pick : null;
     const ok = await run(() => api.addBar({ name: name.trim(), address: address.trim(), notes: notes.trim() }, date));
     if (ok) {
       setDone(date ? `${name} è in calendario per ${prettyDate(date)} 🎉` : `${name} è tra i bar proposti 🍻`);
@@ -39,6 +41,7 @@ export default function AddBar() {
       setAddress('');
       setNotes('');
       setPick('');
+      setNow(false);
       setOpen(false);
     }
   };
@@ -67,19 +70,28 @@ export default function AddBar() {
           <label>Note<textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={400} rows={2} placeholder="Perché ci dovremmo andare?" /></label>
           {scheduler ? (
             <>
-              <label>
-                Data (facoltativa)
-                <input type="date" value={pick} onChange={(e) => setPick(e.target.value)} />
-              </label>
-              {!pick && <p className="muted small">Lasciala vuota per metterlo tra i proposti. Il prossimo giovedì libero è {prettyDate(nextDate)}.</p>}
-              {pick && !isThursday(pick) && <p className="warn">Attenzione: non è un giovedì.</p>}
-              {clash && <p className="warn">Quel giorno c'è già {clash.name}.</p>}
+              <div className="seg" role="radiogroup" aria-label="Data">
+                <button type="button" role="radio" aria-checked={!now} className={!now ? 'on' : ''} onClick={() => setNow(false)}>La metto dopo</button>
+                <button type="button" role="radio" aria-checked={now} className={now ? 'on' : ''} onClick={() => setNow(true)}>Metto subito la data</button>
+              </div>
+              {now ? (
+                <>
+                  <label>
+                    Data
+                    <input type="date" value={date ?? ''} onChange={(e) => setPick(e.target.value)} required />
+                  </label>
+                  {date && !isThursday(date) && <p className="warn">Attenzione: non è un giovedì.</p>}
+                  {clash && <p className="warn">Quel giorno c'è già {clash.name}.</p>}
+                </>
+              ) : (
+                <p className="muted small">Finisce tra i bar proposti.</p>
+              )}
             </>
           ) : (
             <p className="muted">Finisce tra i bar proposti: poi Max o un co-founder gli danno una data.</p>
           )}
           <div className="row">
-            <button className="btn primary">{scheduler && pick ? 'Metti in calendario' : 'Proponi'}</button>
+            <button className="btn primary">{withDate ? 'Metti in calendario' : 'Proponi'}</button>
             <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Annulla</button>
           </div>
         </form>
