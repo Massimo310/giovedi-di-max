@@ -167,3 +167,67 @@ end $$;
 revoke execute on function public.protect_bar() from public, anon, authenticated;
 create trigger bars_protect_fields
   before update on public.bars for each row execute function public.protect_bar();
+
+-- =====================================================================
+--  03/12 · Nuovo ruolo «Partecipante» (tra fedelissimi e occasionali, peso 1,5)
+--  e co-founder con gli stessi poteri del Founder. Il Founder resta intoccabile:
+--  solo lui cambia il suo ruolo, lo elimina o nomina un altro Founder.
+--  (L'aggiunta al tipo va eseguita da sola, prima del resto.)
+-- =====================================================================
+alter type public.user_role add value if not exists 'partecipante' before 'occasionale';
+
+update public.settings set weights = weights || '{"partecipante":1.5}' where not weights ? 'partecipante';
+alter table public.settings alter column weights
+  set default '{"admin":2,"cofounder":2,"fedelissimo":2,"partecipante":1.5,"occasionale":1}';
+
+-- Founder o co-founder?
+create or replace function public.is_boss() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(public.my_role() in ('admin', 'cofounder'), false)
+$$;
+revoke execute on function public.is_boss() from public, anon;
+grant execute on function public.is_boss() to authenticated;
+
+create or replace function public.protect_role() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.role is distinct from old.role and auth.uid() is not null then
+    if not public.is_boss() then
+      raise exception 'Solo Founder e co-founder possono cambiare i ruoli';
+    end if;
+    if (old.role = 'admin' or new.role = 'admin') and public.my_role() <> 'admin' then
+      raise exception 'Solo il Founder può toccare il ruolo di Founder';
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop policy if exists "modifica profilo" on public.profiles;
+create policy "modifica profilo" on public.profiles for update to authenticated
+  using (id = auth.uid() or public.my_role() = 'admin' or (public.my_role() = 'cofounder' and role <> 'admin'));
+
+drop policy if exists "proponi bar" on public.bars;
+create policy "proponi bar" on public.bars for insert to authenticated
+  with check (
+    public.my_role() in ('admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale') and added_by = auth.uid()
+    and (scheduled_date is null or public.is_boss())
+  );
+drop policy if exists "admin elimina bar" on public.bars;
+create policy "admin elimina bar" on public.bars for delete to authenticated using (public.is_boss());
+
+-- I co-founder ora modificano tutto il bar: il blocco «solo la data» non serve più
+drop trigger if exists bars_protect_fields on public.bars;
+
+drop policy if exists "vota" on public.ratings;
+create policy "vota" on public.ratings for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and public.my_role() in ('admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale')
+    and exists (select 1 from public.bars b where b.id = bar_id and b.votable and b.scheduled_date <= current_date)
+  );
+drop policy if exists "admin elimina voti" on public.ratings;
+create policy "admin elimina voti" on public.ratings for delete to authenticated
+  using (user_id = auth.uid() or public.is_boss());
+
+drop policy if exists "admin impostazioni" on public.settings;
+create policy "admin impostazioni" on public.settings for update to authenticated using (public.is_boss());

@@ -1,7 +1,7 @@
-export type Role = 'admin' | 'cofounder' | 'fedelissimo' | 'occasionale' | 'ospite';
+export type Role = 'admin' | 'cofounder' | 'fedelissimo' | 'partecipante' | 'occasionale' | 'ospite';
 
 /** Ordine dei ruoli, dal più alto al più basso */
-export const ROLES: Role[] = ['admin', 'cofounder', 'fedelissimo', 'occasionale', 'ospite'];
+export const ROLES: Role[] = ['admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale', 'ospite'];
 
 export interface Profile {
   id: string;
@@ -48,21 +48,24 @@ export const ROLE_LABEL: Record<Role, string> = {
   admin: 'Founder',
   cofounder: 'Co-founder',
   fedelissimo: 'Fedelissimo',
+  partecipante: 'Partecipante',
   occasionale: 'Occasionale',
   ospite: 'Ospite',
 };
 
 export const ROLE_DESC: Record<Role, string> = {
   admin: 'Gestisce calendario, bar e compagnia',
-  cofounder: 'Il nucleo storico: propone bar, li mette in calendario e vota, voto pieno',
+  cofounder: 'Il nucleo storico: gestisce calendario, bar e compagnia come il Founder, voto pieno',
   fedelissimo: 'Viene spesso: il suo voto pesa di più',
+  partecipante: 'Viene abbastanza spesso: voto con peso intermedio',
   occasionale: 'Viene ogni tanto: voto con peso ridotto',
   ospite: 'Può solo guardare classifica e calendario',
 };
 
 export const canVote = (r: Role) => r !== 'ospite';
 export const canAddBar = (r: Role) => r !== 'ospite';
-export const isAdmin = (r: Role) => r === 'admin';
+/** Chi gestisce tutto (bar, compagnia, pesi): Founder e co-founder */
+export const isAdmin = (r: Role) => r === 'admin' || r === 'cofounder';
 /** Chi mette i bar in calendario e ne cambia le date: Founder e co-founder */
 export const canSchedule = (r: Role) => r === 'admin' || r === 'cofounder';
 

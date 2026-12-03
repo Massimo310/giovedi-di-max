@@ -161,6 +161,7 @@ code { font-weight: 800; background: var(--yellow); color: var(--ink); padding: 
 .role-admin { background: var(--yellow); }
 .role-cofounder { background: var(--neon); }
 .role-fedelissimo { background: var(--peri); }
+.role-partecipante { background: var(--amber); }
 .role-occasionale { background: var(--pink); }
 .role-ospite { background: var(--cream); }
 

@@ -4,7 +4,7 @@ import type { Api } from './api';
 import { DEFAULT_SETTINGS } from './api';
 import { CATEGORIES } from './categories';
 import { thursdayOnOrAfter, toISO } from './dates';
-import type { Bar, Profile, Rating, Settings } from './types';
+import { isAdmin as boss, type Bar, type Profile, type Rating, type Settings } from './types';
 
 interface DB {
   profiles: Profile[];
@@ -123,23 +123,23 @@ export function createDemoApi(): Api {
       return clone(db.profiles);
     },
     async setRole(id, role) {
-      if (need().role !== 'admin') throw new Error('Solo l’admin può cambiare i ruoli');
+      if (!boss(need().role)) throw new Error('Solo l’admin può cambiare i ruoli');
       const p = db.profiles.find((x) => x.id === id);
       if (p) p.role = role;
       save();
     },
     async createUser(u) {
-      if (need().role !== 'admin') throw new Error('Solo il fondatore può aggiungere persone');
+      if (!boss(need().role)) throw new Error('Solo il fondatore può aggiungere persone');
       if (db.profiles.some((p) => p.username === u.username)) throw new Error('Nome utente già usato');
       db.profiles.push({ id: uid(), name: u.name, role: u.role, username: u.username });
       save();
     },
     async resetUserPassword() {
-      if (need().role !== 'admin') throw new Error('Solo il fondatore può farlo');
+      if (!boss(need().role)) throw new Error('Solo il fondatore può farlo');
     },
     async deleteUser(id) {
       const u = need();
-      if (u.role !== 'admin') throw new Error('Solo il fondatore può farlo');
+      if (!boss(u.role)) throw new Error('Solo il fondatore può farlo');
       if (id === u.id) throw new Error('Non puoi eliminare te stesso');
       db.profiles = db.profiles.filter((p) => p.id !== id);
       db.ratings = db.ratings.filter((r) => r.user_id !== id);
@@ -158,14 +158,13 @@ export function createDemoApi(): Api {
     },
     async updateBar(id, patch) {
       const u = need();
-      const onlyDate = Object.keys(patch).every((k) => k === 'scheduled_date');
-      if (u.role !== 'admin' && !(u.role === 'cofounder' && onlyDate)) throw new Error('Solo l’admin può modificare i bar');
+      if (!boss(u.role)) throw new Error('Solo l’admin può modificare i bar');
       const b = db.bars.find((x) => x.id === id);
       if (b) Object.assign(b, patch);
       save();
     },
     async deleteBar(id) {
-      if (need().role !== 'admin') throw new Error('Solo l’admin può eliminare i bar');
+      if (!boss(need().role)) throw new Error('Solo l’admin può eliminare i bar');
       db.bars = db.bars.filter((b) => b.id !== id);
       db.ratings = db.ratings.filter((r) => r.bar_id !== id);
       save();
@@ -184,7 +183,7 @@ export function createDemoApi(): Api {
       return clone(db.settings);
     },
     async saveSettings(s) {
-      if (need().role !== 'admin') throw new Error('Solo l’admin può cambiare i pesi');
+      if (!boss(need().role)) throw new Error('Solo l’admin può cambiare i pesi');
       db.settings = s;
       save();
     },

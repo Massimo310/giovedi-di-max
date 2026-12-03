@@ -9,7 +9,7 @@ const CAT_STICKER: Record<string, StickerKind> = { prezzo: 'smile', location: 'c
 // Pagina "Come si vota": spiega categorie, scala, pesi e bonus
 export default function HowToVote() {
   const { settings } = useStore();
-  const weightRoles: Exclude<Role, 'ospite'>[] = ['admin', 'cofounder', 'fedelissimo', 'occasionale'];
+  const weightRoles: Exclude<Role, 'ospite'>[] = ['admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale'];
 
   return (
     <>

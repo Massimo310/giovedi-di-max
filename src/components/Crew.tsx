@@ -9,7 +9,7 @@ function suggestPassword() {
   return `${words[Math.floor(Math.random() * words.length)]}${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
-// Gestione della compagnia: solo il fondatore crea, modifica ed elimina gli account
+// Gestione della compagnia: Founder e co-founder creano, modifica ed elimina gli account
 export default function Crew() {
   const { me, profiles, run } = useStore();
   const [name, setName] = useState('');
@@ -50,11 +50,11 @@ export default function Crew() {
               <strong>{p.name}</strong>
               {p.username && <span className="muted small">@{p.username}</span>}
             </span>
-            <select value={p.role} disabled={p.id === me?.id} onChange={(e) => run(() => api.setRole(p.id, e.target.value as Role))}
+            <select value={p.role} disabled={p.id === me?.id || (p.role === 'admin' && me?.role !== 'admin')} onChange={(e) => run(() => api.setRole(p.id, e.target.value as Role))}
               title={ROLE_DESC[p.role]} aria-label={`Ruolo di ${p.name}`}>
-              {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+              {ROLES.filter((r) => r !== 'admin' || me?.role === 'admin' || p.role === 'admin').map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
             </select>
-            {p.id !== me?.id ? (
+            {p.id !== me?.id && (p.role !== 'admin' || me?.role === 'admin') ? (
               <span className="row user-actions">
                 <button className="btn ghost sm" onClick={() => reset(p)} title="Nuova password">🔑</button>
                 <button className="btn danger sm" title="Elimina"
@@ -90,7 +90,7 @@ export default function Crew() {
           <label>
             Ruolo
             <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-              {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+              {ROLES.filter((r) => r !== 'admin' || me?.role === 'admin').map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
             </select>
           </label>
         </div>
