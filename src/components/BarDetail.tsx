@@ -55,6 +55,14 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
               <h2 className="mega">{bar.name}</h2>
               <p className="muted">{prettyDate(bar.scheduled_date)}{bar.address && <> · {bar.address}</>}</p>
               <p className="muted small">Proposto da {nameOf(bar.added_by)}</p>
+              <a
+                className="btn sm maps-btn"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([bar.name, bar.address].filter(Boolean).join(', '))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                📍 Apri in Google Maps
+              </a>
               <div className="row">
                 {special && <span className="chip special">Serata speciale · niente voti</span>}
                 {bar.has_foosball && <span className="chip foos">Biliardino +{settings.foosball_bonus}</span>}
