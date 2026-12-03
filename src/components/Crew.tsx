@@ -13,9 +13,9 @@ function suggestPassword() {
 const GROUPS: { title: string; roles: Role[] }[] = [
   { title: 'Founders', roles: ['admin', 'cofounder'] },
   { title: 'Fedelissimi', roles: ['fedelissimo'] },
+  { title: 'Fedelissimi ombra', roles: ['ombra'] },
   { title: 'Partecipanti', roles: ['partecipante'] },
   { title: 'Occasionali', roles: ['occasionale'] },
-  { title: 'Fedelissimi ombra', roles: ['ombra'] },
   { title: 'Ospiti', roles: ['ospite'] },
 ];
 

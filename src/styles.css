@@ -359,8 +359,10 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 .users select { width: auto; padding-block: 0.45rem; }
 .user-id { display: grid; min-width: 0; font-weight: 800; }
 .user-actions { flex-wrap: nowrap; }
-.user-group + .user-group { margin-top: 1.2rem; }
+.user-group { background: #f1efe8; border: 2px solid rgba(11, 42, 23, 0.12); border-radius: 16px; padding: 0.8rem 1rem 0.3rem; }
+.user-group + .user-group { margin-top: 0.9rem; }
 .user-group h3 { margin: 0 0 0.2rem; }
+.user-group .users li:last-child { border-bottom: 0; }
 .new-user { margin-top: 1.4rem; padding-top: 0.4rem; border-top: 2px dashed var(--ink); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
 .credentials { margin-top: 1rem; padding: 1rem 1.2rem; background: #dff9e8; border: 2px solid var(--ink); border-radius: 16px; line-height: 2; }
