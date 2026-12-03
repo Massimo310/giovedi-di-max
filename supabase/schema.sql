@@ -332,3 +332,17 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.bar_scores() from public, anon;
 grant execute on function public.bar_scores() to authenticated;
+
+-- ============================================================
+--  3/12 · I commenti li leggono tutti (con il nome), i voti restano privati.
+-- ============================================================
+create or replace function public.bar_comments()
+returns table (bar_id uuid, user_id uuid, comment text, updated_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select r.bar_id, r.user_id, r.comment, r.updated_at
+  from public.ratings r
+  where btrim(r.comment) <> ''
+  order by r.updated_at
+$$;
+revoke execute on function public.bar_comments() from public, anon;
+grant execute on function public.bar_comments() to authenticated;

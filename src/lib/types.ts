@@ -46,6 +46,14 @@ export interface BarAgg {
   votes: number;
 }
 
+/** Commento di un voto: lo leggono tutti, il voto no */
+export interface BarComment {
+  bar_id: string;
+  user_id: string;
+  comment: string;
+  updated_at: string;
+}
+
 export interface Settings {
   weights: Record<Exclude<Role, 'ospite' | 'ombra'>, number>;
   foosball_bonus: number;

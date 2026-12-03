@@ -177,6 +177,12 @@ export function createDemoApi(): Api {
       const u = need();
       return clone(u.role === 'admin' ? db.ratings : db.ratings.filter((r) => r.user_id === u.id));
     },
+    async listComments() {
+      return db.ratings
+        .filter((r) => r.comment.trim())
+        .sort((a, b) => a.updated_at.localeCompare(b.updated_at))
+        .map(({ bar_id, user_id, comment, updated_at }) => ({ bar_id, user_id, comment, updated_at }));
+    },
     async listScores() {
       return aggregateRatings(db.ratings, db.profiles, db.settings);
     },

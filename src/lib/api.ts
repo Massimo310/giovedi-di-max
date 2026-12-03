@@ -1,4 +1,4 @@
-import type { Attendance, Bar, BarAgg, NewBar, NewUser, Profile, Rating, Role, Scores, Settings } from './types';
+import type { Attendance, Bar, BarAgg, BarComment, NewBar, NewUser, Profile, Rating, Role, Scores, Settings } from './types';
 import { createDemoApi } from './demoApi';
 import { createSupabaseApi } from './supabaseApi';
 
@@ -30,6 +30,8 @@ export interface Api {
   listRatings(): Promise<Rating[]>;
   /** punteggio di ogni bar per categoria, senza i voti singoli */
   listScores(): Promise<BarAgg[]>;
+  /** i commenti dei voti, con il nome di chi li ha scritti: li leggono tutti */
+  listComments(): Promise<BarComment[]>;
   saveRating(barId: string, scores: Scores, comment: string): Promise<void>;
   // presenze: le segnano i Founders
   listAttendance(): Promise<Attendance[]>;

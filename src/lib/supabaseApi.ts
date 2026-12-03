@@ -3,7 +3,7 @@
 import { createClient, FunctionsHttpError } from '@supabase/supabase-js';
 import type { Api } from './api';
 import { DEFAULT_SETTINGS, loginToEmail } from './api';
-import type { Attendance, Bar, BarAgg, Profile, Rating, Settings } from './types';
+import type { Attendance, Bar, BarAgg, BarComment, Profile, Rating, Settings } from './types';
 
 const PROFILE_COLS = 'id,name,role,username';
 
@@ -94,6 +94,9 @@ export function createSupabaseApi(url: string, key: string): Api {
     },
     async listScores() {
       return check(await sb.rpc('bar_scores')) as BarAgg[];
+    },
+    async listComments() {
+      return check(await sb.rpc('bar_comments')) as BarComment[];
     },
     async saveRating(bar_id, scores, comment) {
       const user_id = await userId();

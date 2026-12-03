@@ -10,7 +10,7 @@ import MugRating from './MugRating';
 import Sticker, { stickerFor, toneFor } from './Sticker';
 
 export default function BarDetail({ barId, onClose }: { barId: string; onClose: () => void }) {
-  const { me, bars, ratings, scores: barScores, attendance, profiles, settings, run } = useStore();
+  const { me, bars, ratings, scores: barScores, comments, attendance, profiles, settings, run } = useStore();
   const bar = bars.find((b) => b.id === barId);
   const mine = ratings.find((r) => r.bar_id === barId && r.user_id === me?.id);
   const [scores, setScores] = useState<Scores>(mine?.scores ?? {});
@@ -30,6 +30,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
   const special = bar.votable === false;
   const admin = isAdmin(me.role);
   const others = ratings.filter((r) => r.bar_id === barId);
+  const barComments = comments.filter((c) => c.bar_id === barId);
   const nameOf = (id: string | null) => profiles.find((p) => p.id === id)?.name ?? '—';
   const complete = CATEGORIES.every((c) => scores[c.key]);
   const presentIds = new Set(attendance.filter((a) => a.bar_id === barId).map((a) => a.user_id));
@@ -153,7 +154,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
                 <MugRating value={scores[c.key] ?? 0} onChange={(v) => { setScores({ ...scores, [c.key]: v }); setSaved(false); }} />
               </div>
             ))}
-            <textarea placeholder="Un commento? (facoltativo)" value={comment} maxLength={300} rows={2}
+            <textarea placeholder="Un commento? (facoltativo, lo leggono tutti)" value={comment} maxLength={300} rows={2}
               onChange={(e) => { setComment(e.target.value); setSaved(false); }} />
             <div className="row">
               <button className="btn primary" disabled={!complete} onClick={saveVote}>
@@ -187,6 +188,24 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
                     {p && <span className={`badge role-${p.role}`}>{ROLE_LABEL[p.role]}</span>}
                     <span className="muted">{avg.toFixed(1)}</span>
                     {r.comment && <em className="comment">“{r.comment}”</em>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {visited && me?.role !== 'admin' && barComments.length > 0 && (
+          <section>
+            <h3>Commenti</h3>
+            <ul className="voters">
+              {barComments.map((c) => {
+                const p = profiles.find((x) => x.id === c.user_id);
+                return (
+                  <li key={c.user_id}>
+                    <strong>{p?.name ?? '—'}</strong>
+                    {p && <span className={`badge role-${p.role}`}>{ROLE_LABEL[p.role]}</span>}
+                    <em className="comment">“{c.comment}”</em>
                   </li>
                 );
               })}
