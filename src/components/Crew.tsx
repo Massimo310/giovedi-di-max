@@ -9,6 +9,16 @@ function suggestPassword() {
   return `${words[Math.floor(Math.random() * words.length)]}${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
+/** Gruppi della lista account, nell'ordine in cui compaiono */
+const GROUPS: { title: string; roles: Role[] }[] = [
+  { title: 'Founders', roles: ['admin', 'cofounder'] },
+  { title: 'Fedelissimi', roles: ['fedelissimo'] },
+  { title: 'Partecipanti', roles: ['partecipante'] },
+  { title: 'Occasionali', roles: ['occasionale'] },
+  { title: 'Fedelissimi ombra', roles: ['ombra'] },
+  { title: 'Ospiti', roles: ['ospite'] },
+];
+
 // Gestione della compagnia: i Founders creano, modifica ed elimina gli account
 export default function Crew() {
   const { me, profiles, run } = useStore();
@@ -43,27 +53,36 @@ export default function Crew() {
   return (
     <section className="card">
       <h2>Compagnia</h2>
-      <ul className="users">
-        {profiles.map((p) => (
-          <li key={p.id}>
-            <span className="user-id">
-              <strong>{p.name}</strong>
-              {p.username && <span className="muted small">@{p.username}</span>}
-            </span>
-            <select value={p.role} disabled={p.id === me?.id || (p.role === 'admin' && me?.role !== 'admin')} onChange={(e) => run(() => api.setRole(p.id, e.target.value as Role))}
-              title={ROLE_DESC[p.role]} aria-label={`Ruolo di ${p.name}`}>
-              {ROLES.filter((r) => r !== 'admin' || p.role === 'admin').map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-            </select>
-            {p.id !== me?.id && (p.role !== 'admin' || me?.role === 'admin') ? (
-              <span className="row user-actions">
-                <button className="btn ghost sm" onClick={() => reset(p)} title="Nuova password">🔑</button>
-                <button className="btn danger sm" title="Elimina"
-                  onClick={() => confirm(`Eliminare ${p.name}? Spariranno anche i suoi voti.`) && run(() => api.deleteUser(p.id))}>✕</button>
-              </span>
-            ) : <span />}
-          </li>
-        ))}
-      </ul>
+      {GROUPS.map((g) => {
+        const members = profiles.filter((p) => g.roles.includes(p.role)).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+        if (!members.length) return null;
+        return (
+          <div key={g.title} className="user-group">
+            <h3>{g.title} <span className="muted small">{members.length}</span></h3>
+            <ul className="users">
+              {members.map((p) => (
+                <li key={p.id}>
+                  <span className="user-id">
+                    <strong>{p.name}</strong>
+                    {p.username && <span className="muted small">@{p.username}</span>}
+                  </span>
+                  <select value={p.role} disabled={p.id === me?.id || (p.role === 'admin' && me?.role !== 'admin')} onChange={(e) => run(() => api.setRole(p.id, e.target.value as Role))}
+                    title={ROLE_DESC[p.role]} aria-label={`Ruolo di ${p.name}`}>
+                    {ROLES.filter((r) => r !== 'admin' || p.role === 'admin').map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+                  </select>
+                  {p.id !== me?.id && (p.role !== 'admin' || me?.role === 'admin') ? (
+                    <span className="row user-actions">
+                      <button className="btn ghost sm" onClick={() => reset(p)} title="Nuova password">🔑</button>
+                      <button className="btn danger sm" title="Elimina"
+                        onClick={() => confirm(`Eliminare ${p.name}? Spariranno anche i suoi voti.`) && run(() => api.deleteUser(p.id))}>✕</button>
+                    </span>
+                  ) : <span />}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
 
       {resetFor && (
         <div className="credentials">
