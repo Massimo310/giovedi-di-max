@@ -152,7 +152,7 @@ export function createDemoApi(): Api {
     },
     async addBar(input, scheduled_date) {
       const u = need();
-      if (u.role === 'ospite') throw new Error('Gli ospiti non possono aggiungere bar');
+      if (u.role === 'ospite' || u.role === 'ombra') throw new Error('Gli ospiti non possono aggiungere bar');
       const bar: Bar = { ...input, id: uid(), added_by: u.id, scheduled_date, has_foosball: false, votable: true, created_at: new Date().toISOString() };
       db.bars.push(bar);
       save();
@@ -176,7 +176,7 @@ export function createDemoApi(): Api {
     },
     async saveRating(bar_id, scores, comment) {
       const u = need();
-      if (u.role === 'ospite') throw new Error('Gli ospiti non possono votare');
+      if (u.role === 'ospite' || u.role === 'ombra') throw new Error('Gli ospiti non possono votare');
       if (!(db.attendance ?? []).some((a) => a.bar_id === bar_id && a.user_id === u.id)) throw new Error('Vota solo chi era presente');
       db.ratings = db.ratings.filter((r) => !(r.bar_id === bar_id && r.user_id === u.id));
       db.ratings.push({ bar_id, user_id: u.id, scores, comment, updated_at: new Date().toISOString() });

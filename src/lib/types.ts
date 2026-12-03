@@ -1,7 +1,7 @@
-export type Role = 'admin' | 'cofounder' | 'fedelissimo' | 'partecipante' | 'occasionale' | 'ospite';
+export type Role = 'admin' | 'cofounder' | 'fedelissimo' | 'partecipante' | 'occasionale' | 'ombra' | 'ospite';
 
 /** Ordine dei ruoli, dal più alto al più basso */
-export const ROLES: Role[] = ['admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale', 'ospite'];
+export const ROLES: Role[] = ['admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale', 'ombra', 'ospite'];
 
 export interface Profile {
   id: string;
@@ -40,7 +40,7 @@ export interface Rating {
 }
 
 export interface Settings {
-  weights: Record<Exclude<Role, 'ospite'>, number>;
+  weights: Record<Exclude<Role, 'ospite' | 'ombra'>, number>;
   foosball_bonus: number;
   /** Peso di ogni categoria nel punteggio del bar (chiave categoria; manca = 1) */
   category_weights?: Record<string, number>;
@@ -58,6 +58,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   fedelissimo: 'Fedelissimo',
   partecipante: 'Partecipante',
   occasionale: 'Occasionale',
+  ombra: 'Fedelissimo ombra',
   ospite: 'Ospite',
 };
 
@@ -67,11 +68,14 @@ export const ROLE_DESC: Record<Role, string> = {
   fedelissimo: 'Viene spesso: il suo voto pesa di più',
   partecipante: 'Viene abbastanza spesso: voto con peso intermedio',
   occasionale: 'Viene ogni tanto: voto con peso ridotto',
+  ombra: 'C’è sempre, ma non vota: guarda classifica e calendario',
   ospite: 'Può solo guardare classifica e calendario',
 };
 
-export const canVote = (r: Role) => r !== 'ospite';
-export const canAddBar = (r: Role) => r !== 'ospite';
+/** Guardano e basta: ospiti e fedelissimi ombra (i fidanzati) */
+export const isWatcher = (r: Role) => r === 'ospite' || r === 'ombra';
+export const canVote = (r: Role) => !isWatcher(r);
+export const canAddBar = (r: Role) => !isWatcher(r);
 /** Chi gestisce tutto (bar, compagnia, pesi): i Founders (admin = Max, cofounder = gli altri) */
 export const isAdmin = (r: Role) => r === 'admin' || r === 'cofounder';
 /** Chi mette i bar in calendario e ne cambia le date: i Founders */

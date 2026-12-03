@@ -10,7 +10,7 @@ const CAT_STICKER: Record<string, StickerKind> = { prezzo: 'smile', location: 'c
 // Pagina "Come si vota": spiega categorie, scala, pesi e bonus
 export default function HowToVote() {
   const { settings } = useStore();
-  const weightRoles: Exclude<Role, 'ospite'>[] = ['cofounder', 'fedelissimo', 'partecipante', 'occasionale'];
+  const weightRoles: Exclude<Role, 'ospite' | 'ombra'>[] = ['cofounder', 'fedelissimo', 'partecipante', 'occasionale'];
 
   return (
     <>
@@ -76,10 +76,12 @@ export default function HowToVote() {
               <strong>×{settings.weights[r] ?? 2}</strong>
             </li>
           ))}
-          <li>
-            <span className="badge role-ospite">{ROLE_LABEL.ospite}</span>
-            <span className="muted">guarda e basta</span>
-          </li>
+          {(['ombra', 'ospite'] as const).map((r) => (
+            <li key={r}>
+              <span className={`badge role-${r}`}>{ROLE_LABEL[r]}</span>
+              <span className="muted">guarda e basta</span>
+            </li>
+          ))}
         </ul>
       </div>
       </section>

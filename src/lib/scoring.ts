@@ -14,7 +14,7 @@ export interface BarScore {
 export const categoryWeight = (key: string, s: Settings) => s.category_weights?.[key] ?? 1;
 
 export function weightOf(role: Role | undefined, s: Settings): number {
-  if (!role || role === 'ospite') return 0;
+  if (!role || role === 'ospite' || role === 'ombra') return 0;
   return s.weights[role] ?? (role === 'occasionale' ? 1 : role === 'partecipante' ? 1.5 : 2);
 }
 

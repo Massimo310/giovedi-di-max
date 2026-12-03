@@ -285,3 +285,13 @@ create policy "vota" on public.ratings for insert to authenticated
 --  3/12 · Peso delle categorie di voto (chiave categoria -> peso; manca = 1)
 -- ============================================================
 alter table public.settings add column if not exists category_weights jsonb not null default '{}';
+
+-- ============================================================
+--  3/12 · Ruolo «Fedelissimo ombra» (i fidanzati): c'è, ma non vota né propone bar.
+--  Le regole di voto e dei bar elencano i ruoli ammessi, quindi «ombra» resta fuori da solo.
+-- ============================================================
+alter type public.user_role add value if not exists 'ombra' before 'ospite';
+-- (a parte: il nuovo valore dell'enum si può usare solo dopo il commit)
+drop policy if exists "cambia voto" on public.ratings;
+create policy "cambia voto" on public.ratings for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid() and public.my_role() not in ('ospite', 'ombra'));

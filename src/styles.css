@@ -163,6 +163,7 @@ code { font-weight: 800; background: var(--yellow); color: var(--ink); padding: 
 .role-fedelissimo { background: var(--peri); }
 .role-partecipante { background: var(--amber); }
 .role-occasionale { background: var(--pink); }
+.role-ombra { background: var(--ink); color: var(--white); }
 .role-ospite { background: var(--cream); }
 
 .demo-note { position: relative; z-index: 2; text-align: center; font-size: 0.78rem; font-weight: 700; padding: 0.5rem 1rem; background: var(--yellow); color: var(--ink); }
