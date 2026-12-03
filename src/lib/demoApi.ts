@@ -3,6 +3,7 @@
 import type { Api } from './api';
 import { DEFAULT_SETTINGS } from './api';
 import { CATEGORIES } from './categories';
+import { aggregateRatings } from './scoring';
 import { thursdayOnOrAfter, toISO } from './dates';
 import { isAdmin as boss, type Attendance, type Bar, type Profile, type Rating, type Settings } from './types';
 
@@ -172,7 +173,12 @@ export function createDemoApi(): Api {
       save();
     },
     async listRatings() {
-      return clone(db.ratings);
+      // come nel database: Max vede tutti i voti, gli altri solo i propri
+      const u = need();
+      return clone(u.role === 'admin' ? db.ratings : db.ratings.filter((r) => r.user_id === u.id));
+    },
+    async listScores() {
+      return aggregateRatings(db.ratings, db.profiles, db.settings);
     },
     async saveRating(bar_id, scores, comment) {
       const u = need();

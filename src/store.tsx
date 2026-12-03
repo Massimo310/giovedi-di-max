@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api, DEFAULT_SETTINGS } from './lib/api';
-import type { Attendance, Bar, Profile, Rating, Settings } from './lib/types';
+import type { Attendance, Bar, BarAgg, Profile, Rating, Settings } from './lib/types';
 
 interface State {
   me: Profile | null;
   profiles: Profile[];
   bars: Bar[];
   ratings: Rating[];
+  /** punteggi dei bar per categoria (i voti singoli restano privati) */
+  scores: BarAgg[];
   attendance: Attendance[];
   settings: Settings;
   loading: boolean;
@@ -24,6 +26,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [bars, setBars] = useState<Bar[]>([]);
   const [ratings, setRatings] = useState<Rating[]>([]);
+  const [scores, setScores] = useState<BarAgg[]>([]);
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
@@ -34,10 +37,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const user = await api.currentUser();
       setMe(user);
       if (user) {
-        const [p, b, r, a, s] = await Promise.all([api.listProfiles(), api.listBars(), api.listRatings(), api.listAttendance(), api.getSettings()]);
+        const [p, b, r, sc, a, s] = await Promise.all([api.listProfiles(), api.listBars(), api.listRatings(), api.listScores(), api.listAttendance(), api.getSettings()]);
         setProfiles(p);
         setBars(b);
         setRatings(r);
+        setScores(sc);
         setAttendance(a);
         setSettings(s);
       }
@@ -69,7 +73,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <Ctx.Provider value={{ me, profiles, bars, ratings, attendance, settings, loading, error, refresh, run, setError }}>
+    <Ctx.Provider value={{ me, profiles, bars, ratings, scores, attendance, settings, loading, error, refresh, run, setError }}>
       {children}
     </Ctx.Provider>
   );

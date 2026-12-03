@@ -295,3 +295,40 @@ alter type public.user_role add value if not exists 'ombra' before 'ospite';
 drop policy if exists "cambia voto" on public.ratings;
 create policy "cambia voto" on public.ratings for update to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid() and public.my_role() not in ('ospite', 'ombra'));
+
+-- ============================================================
+--  3/12 · Voti privati: i voti singoli li vede solo Max (admin), ognuno vede il proprio.
+--  Il punteggio dei bar lo calcola il database (bar_scores), senza mostrare chi ha votato cosa.
+-- ============================================================
+drop policy if exists "lettura voti" on public.ratings;
+create policy "lettura voti" on public.ratings for select to authenticated
+  using (user_id = auth.uid() or public.my_role() = 'admin');
+
+-- Media pesata per ruolo di ogni categoria, per bar (stesse regole di src/lib/scoring.ts)
+create or replace function public.bar_scores()
+returns table (bar_id uuid, categories jsonb, votes int)
+language sql stable security definer set search_path = public as $$
+  with w as (
+    select r.bar_id, r.scores,
+      case when p.role in ('ospite', 'ombra') then 0
+           else coalesce((s.weights ->> p.role::text)::numeric,
+                         case p.role when 'occasionale' then 1 when 'partecipante' then 1.5 else 2 end)
+      end as w
+    from public.ratings r
+    join public.profiles p on p.id = r.user_id
+    cross join public.settings s
+  ),
+  cat as (
+    select w.bar_id, e.key, sum(e.value::numeric * w.w) / sum(w.w) as avg
+    from w, jsonb_each_text(w.scores) e
+    where w.w > 0
+    group by w.bar_id, e.key
+  ),
+  n as (select r.bar_id, count(*)::int as votes from public.ratings r group by r.bar_id)
+  select n.bar_id,
+         coalesce((select jsonb_object_agg(c.key, c.avg) from cat c where c.bar_id = n.bar_id), '{}'::jsonb),
+         n.votes
+  from n
+$$;
+revoke execute on function public.bar_scores() from public, anon;
+grant execute on function public.bar_scores() to authenticated;

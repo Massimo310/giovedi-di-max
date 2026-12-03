@@ -39,6 +39,13 @@ export interface Rating {
   updated_at: string;
 }
 
+/** Punteggio di un bar per categoria, già pesato per ruolo: i voti singoli restano privati */
+export interface BarAgg {
+  bar_id: string;
+  categories: Record<string, number>;
+  votes: number;
+}
+
 export interface Settings {
   weights: Record<Exclude<Role, 'ospite' | 'ombra'>, number>;
   foosball_bonus: number;

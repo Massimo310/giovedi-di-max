@@ -48,7 +48,7 @@ function Countdown({ iso }: { iso: string }) {
 }
 
 export default function CalendarView({ onOpen, before }: { onOpen: (id: string) => void; before?: ReactNode }) {
-  const { me, bars, ratings, profiles, settings, run } = useStore();
+  const { me, bars, scores, profiles, settings, run } = useStore();
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -316,7 +316,7 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
               <div key={iso} data-iso={iso} className={`cal-cell ${out ? 'out' : ''} ${thu ? 'thu' : ''} ${iso === today ? 'today' : ''} ${drag && over === iso ? 'drop' : ''}`}>
                 <span className="cal-day">{d.getDate()}</span>
                 {items.map((b) => {
-                  const s = scoreBar(b, ratings, profiles, settings);
+                  const s = scoreBar(b, scores, settings);
                   return (
                     <button
                       key={b.id}

@@ -1,4 +1,4 @@
-import type { Attendance, Bar, NewBar, NewUser, Profile, Rating, Role, Scores, Settings } from './types';
+import type { Attendance, Bar, BarAgg, NewBar, NewUser, Profile, Rating, Role, Scores, Settings } from './types';
 import { createDemoApi } from './demoApi';
 import { createSupabaseApi } from './supabaseApi';
 
@@ -26,7 +26,10 @@ export interface Api {
   addBar(input: NewBar, scheduled_date: string | null): Promise<Bar>;
   updateBar(id: string, patch: Partial<Omit<Bar, 'id'>>): Promise<void>;
   deleteBar(id: string): Promise<void>;
+  /** i voti singoli: Max li vede tutti, gli altri solo i propri */
   listRatings(): Promise<Rating[]>;
+  /** punteggio di ogni bar per categoria, senza i voti singoli */
+  listScores(): Promise<BarAgg[]>;
   saveRating(barId: string, scores: Scores, comment: string): Promise<void>;
   // presenze: le segnano i Founders
   listAttendance(): Promise<Attendance[]>;

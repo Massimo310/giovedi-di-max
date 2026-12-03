@@ -7,10 +7,10 @@ import Sticker, { stickerFor } from './Sticker';
 import { PixelSteps, PixelTrail } from './Fx';
 
 export default function Leaderboard({ onOpen }: { onOpen: (id: string) => void }) {
-  const { bars, ratings, profiles, settings } = useStore();
+  const { bars, scores, settings } = useStore();
   const scored = bars
     .filter(isRateable)
-    .map((b) => scoreBar(b, ratings, profiles, settings))
+    .map((b) => scoreBar(b, scores, settings))
     .sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
 
   const head = (

@@ -10,7 +10,7 @@ import MugRating from './MugRating';
 import Sticker, { stickerFor, toneFor } from './Sticker';
 
 export default function BarDetail({ barId, onClose }: { barId: string; onClose: () => void }) {
-  const { me, bars, ratings, attendance, profiles, settings, run } = useStore();
+  const { me, bars, ratings, scores: barScores, attendance, profiles, settings, run } = useStore();
   const bar = bars.find((b) => b.id === barId);
   const mine = ratings.find((r) => r.bar_id === barId && r.user_id === me?.id);
   const [scores, setScores] = useState<Scores>(mine?.scores ?? {});
@@ -25,7 +25,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
   }, [onClose]);
 
   if (!bar || !me) return null;
-  const s = scoreBar(bar, ratings, profiles, settings);
+  const s = scoreBar(bar, barScores, settings);
   const visited = isRateable(bar);
   const special = bar.votable === false;
   const admin = isAdmin(me.role);
@@ -174,7 +174,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
           </p>
         )}
 
-        {visited && others.length > 0 && (
+        {visited && me?.role === 'admin' && others.length > 0 && (
           <section>
             <h3>Chi ha votato</h3>
             <ul className="voters">
