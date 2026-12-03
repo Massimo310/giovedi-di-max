@@ -18,6 +18,11 @@ export default function Login() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    // easter egg: chi scrive letteralmente «Nome» e «Cognome»
+    if (login.trim() === 'Nome' && password === 'Cognome') {
+      window.alert('Ma tutto bene? Devi mettere il tuo nome e il tuo cognome.');
+      return;
+    }
     run(() => api.signIn(login, password));
   };
 
