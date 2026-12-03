@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { CATEGORIES } from '../lib/categories';
-import { isRateable, isThursday, prettyDate } from '../lib/dates';
+import { VOTE_HOUR, isRateable, isThursday, prettyDate, todayISO } from '../lib/dates';
 import { fmtScore, scoreBar, weightOf } from '../lib/scoring';
 import { MAX_VOTE, ROLE_LABEL, canSchedule, canVote, isAdmin, type Scores } from '../lib/types';
 import { moveBar } from '../lib/moveBar';
@@ -10,7 +10,7 @@ import MugRating from './MugRating';
 import Sticker, { stickerFor, toneFor } from './Sticker';
 
 export default function BarDetail({ barId, onClose }: { barId: string; onClose: () => void }) {
-  const { me, bars, ratings, profiles, settings, run } = useStore();
+  const { me, bars, ratings, attendance, profiles, settings, run } = useStore();
   const bar = bars.find((b) => b.id === barId);
   const mine = ratings.find((r) => r.bar_id === barId && r.user_id === me?.id);
   const [scores, setScores] = useState<Scores>(mine?.scores ?? {});
@@ -32,6 +32,11 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
   const others = ratings.filter((r) => r.bar_id === barId);
   const nameOf = (id: string | null) => profiles.find((p) => p.id === id)?.name ?? '—';
   const complete = CATEGORIES.every((c) => scores[c.key]);
+  const presentIds = new Set(attendance.filter((a) => a.bar_id === barId).map((a) => a.user_id));
+  const amPresent = presentIds.has(me.id);
+  // l'appello si fa dal giorno della serata in poi
+  const rollCall = admin && !special && !!bar.scheduled_date && bar.scheduled_date <= todayISO();
+  const crew = profiles.filter((p) => canVote(p.role));
 
   const saveVote = async () => {
     if (await run(() => api.saveRating(bar.id, scores, comment.trim()))) setSaved(true);
@@ -114,7 +119,29 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
           </section>
         )}
 
-        {visited && canVote(me.role) && (
+        {rollCall && !edit && (
+          <section className="presence">
+            <h3>Chi c'era <span className="muted small">({presentIds.size})</span></h3>
+            <p className="muted small">Vota solo chi è spuntato qui.</p>
+            <ul className="presence-list">
+              {crew.map((p) => (
+                <li key={p.id}>
+                  <label>
+                    <input type="checkbox" checked={presentIds.has(p.id)}
+                      onChange={(e) => run(() => api.setPresent(bar.id, p.id, e.target.checked))} />
+                    {p.name}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {visited && canVote(me.role) && !amPresent && !mine && (
+          <p className="muted">Vota solo chi era presente: se c'eri, chiedi a un Founder di segnarti.</p>
+        )}
+
+        {visited && canVote(me.role) && (amPresent || mine) && (
           <section className="vote">
             <h3>{mine ? 'Il tuo voto (puoi cambiarlo)' : 'Dai il tuo voto'}</h3>
             {CATEGORIES.map((c) => (
@@ -143,7 +170,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
         )}
         {!special && !visited && (
           <p className="muted">
-            {bar.scheduled_date ? `Si potrà votare dalla sera di ${prettyDate(bar.scheduled_date)}.` : 'È tra i bar proposti: si vota dopo la serata, quando avrà una data.'}
+            {bar.scheduled_date ? `Si potrà votare da ${prettyDate(bar.scheduled_date)} alle ${VOTE_HOUR}.` : 'È tra i bar proposti: si vota dopo la serata, quando avrà una data.'}
           </p>
         )}
 

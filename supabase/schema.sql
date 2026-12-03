@@ -231,3 +231,57 @@ create policy "admin elimina voti" on public.ratings for delete to authenticated
 
 drop policy if exists "admin impostazioni" on public.settings;
 create policy "admin impostazioni" on public.settings for update to authenticated using (public.is_boss());
+
+-- ============================================================
+--  3/12 · Si vota solo dalle 20 (ora italiana) del giorno della serata
+-- ============================================================
+drop policy if exists "vota" on public.ratings;
+create policy "vota" on public.ratings for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and public.my_role() in ('admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale')
+    and exists (
+      select 1 from public.bars b
+      where b.id = bar_id and b.votable
+        and b.scheduled_date + time '20:00' <= (now() at time zone 'Europe/Rome')
+    )
+  );
+
+-- ============================================================
+--  3/12 · Presenze: vota solo chi c'era. I Founders spuntano i presenti.
+-- ============================================================
+create table if not exists public.attendance (
+  bar_id uuid references public.bars on delete cascade,
+  user_id uuid references public.profiles on delete cascade,
+  marked_by uuid references public.profiles on delete set null default auth.uid(),
+  created_at timestamptz not null default now(),
+  primary key (bar_id, user_id)
+);
+alter table public.attendance enable row level security;
+
+create policy "lettura presenze" on public.attendance for select to authenticated using (true);
+create policy "segna presenti" on public.attendance for insert to authenticated with check (public.is_boss());
+create policy "togli presenti" on public.attendance for delete to authenticated using (public.is_boss());
+
+-- Chi ha già votato le serate passate risulta presente
+insert into public.attendance (bar_id, user_id, marked_by)
+  select bar_id, user_id, null from public.ratings
+  on conflict do nothing;
+
+drop policy if exists "vota" on public.ratings;
+create policy "vota" on public.ratings for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and public.my_role() in ('admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale')
+    and exists (
+      select 1 from public.bars b
+      where b.id = bar_id and b.votable
+        and b.scheduled_date + time '20:00' <= (now() at time zone 'Europe/Rome')
+    )
+    and exists (select 1 from public.attendance a where a.bar_id = ratings.bar_id and a.user_id = auth.uid())
+  );
+
+-- ============================================================
+--  3/12 · Peso delle categorie di voto (chiave categoria -> peso; manca = 1)
+-- ============================================================
+alter table public.settings add column if not exists category_weights jsonb not null default '{}';

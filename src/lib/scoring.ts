@@ -4,11 +4,14 @@ import type { Bar, Profile, Rating, Role, Settings } from './types';
 export interface BarScore {
   bar: Bar;
   categories: Record<string, number | null>; // media pesata per categoria
-  base: number | null; // media delle categorie
+  base: number | null; // media delle categorie, pesata
   bonus: number;
   total: number | null;
   votes: number;
 }
+
+/** Peso di una categoria nel punteggio del bar */
+export const categoryWeight = (key: string, s: Settings) => s.category_weights?.[key] ?? 1;
 
 export function weightOf(role: Role | undefined, s: Settings): number {
   if (!role || role === 'ospite') return 0;
@@ -17,7 +20,8 @@ export function weightOf(role: Role | undefined, s: Settings): number {
 
 /**
  * Per ogni categoria: media pesata dei voti in base al ruolo di chi vota.
- * Punteggio finale = media delle categorie + bonus biliardino (se presente).
+ * Punteggio finale = media delle categorie, pesata col peso di ogni categoria,
+ * + bonus biliardino (se presente).
  */
 export function scoreBar(bar: Bar, ratings: Rating[], profiles: Profile[], s: Settings): BarScore {
   const roleById = new Map(profiles.map((p) => [p.id, p.role]));
@@ -38,8 +42,17 @@ export function scoreBar(bar: Bar, ratings: Rating[], profiles: Profile[], s: Se
     categories[c.key] = wsum > 0 ? sum / wsum : null;
   }
 
-  const vals = Object.values(categories).filter((v): v is number => v !== null);
-  const base = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  let csum = 0;
+  let cw = 0;
+  for (const c of CATEGORIES) {
+    const v = categories[c.key];
+    const w = categoryWeight(c.key, s);
+    if (v !== null && w > 0) {
+      csum += v * w;
+      cw += w;
+    }
+  }
+  const base = cw > 0 ? csum / cw : null;
   const bonus = bar.has_foosball ? s.foosball_bonus : 0;
   return { bar, categories, base, bonus, total: base === null ? null : base + bonus, votes: mine.length };
 }

@@ -88,7 +88,7 @@ export default function AddBar() {
               )}
             </>
           ) : (
-            <p className="muted">Finisce tra i bar proposti: poi Max o un co-founder gli danno una data.</p>
+            <p className="muted">Finisce tra i bar proposti: poi i Founders gli danno una data.</p>
           )}
           <div className="row">
             <button className="btn primary">{withDate ? 'Metti in calendario' : 'Proponi'}</button>

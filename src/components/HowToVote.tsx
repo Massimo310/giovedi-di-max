@@ -1,6 +1,7 @@
 import { CATEGORIES } from '../lib/categories';
 import { MAX_VOTE, ROLE_LABEL, type Role } from '../lib/types';
 import { useStore } from '../store';
+import { categoryWeight } from '../lib/scoring';
 import Sticker, { type StickerKind } from './Sticker';
 import { PixelSteps } from './Fx';
 
@@ -9,7 +10,7 @@ const CAT_STICKER: Record<string, StickerKind> = { prezzo: 'smile', location: 'c
 // Pagina "Come si vota": spiega categorie, scala, pesi e bonus
 export default function HowToVote() {
   const { settings } = useStore();
-  const weightRoles: Exclude<Role, 'ospite'>[] = ['admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale'];
+  const weightRoles: Exclude<Role, 'ospite'>[] = ['cofounder', 'fedelissimo', 'partecipante', 'occasionale'];
 
   return (
     <>
@@ -22,7 +23,7 @@ export default function HowToVote() {
         </h2>
         <p>
           Dopo ogni giovedì, chi c’era dà un voto da <strong>1 a {MAX_VOTE} boccali</strong> a ciascuna delle{' '}
-          {CATEGORIES.length} categorie qui sotto. Si vota dalla sera stessa in poi, e il voto si può cambiare quando vuoi.
+          {CATEGORIES.length} categorie qui sotto. Si vota dalle 20 della sera stessa, solo se un Founder ti ha segnato tra i presenti, e il voto si può cambiare quando vuoi.
         </p>
         <ul className="scale">
           <li><span className="scale-n low">1–3</span> da evitare</li>
@@ -40,6 +41,7 @@ export default function HowToVote() {
             <div className="howto-cat-head">
               <Sticker kind={CAT_STICKER[c.key] ?? 'mug'} size={46} />
               <h3>{c.label}</h3>
+              {categoryWeight(c.key, settings) !== 1 && <span className="chip">Pesa ×{categoryWeight(c.key, settings)}</span>}
             </div>
             <p>{c.description}</p>
             <p className="howto-label">A cosa fare caso</p>
@@ -60,17 +62,17 @@ export default function HowToVote() {
         <h2 className="mega">Come si calcola il punteggio</h2>
         <ol className="howto-steps">
           <li>Per ogni categoria si fa la <strong>media dei voti</strong>, pesata in base al ruolo di chi vota.</li>
-          <li>Il <strong>punteggio del bar</strong> è la media delle {CATEGORIES.length} categorie.</li>
+          <li>Il <strong>punteggio del bar</strong> è la media delle {CATEGORIES.length} categorie, pesata: una categoria che pesa ×2 conta il doppio.</li>
           <li>
             Se il bar ha il <strong>biliardino</strong>, prende <strong>+{settings.foosball_bonus}</strong> punti bonus.
-            Il biliardino lo segna il Founder.
+            Il biliardino lo segnano i Founders.
           </li>
         </ol>
         <p className="howto-label">Quanto pesa il voto</p>
         <ul className="weights-list">
           {weightRoles.map((r) => (
             <li key={r}>
-              <span className={`badge role-${r}`}>{ROLE_LABEL[r]}</span>
+              <span className={`badge role-${r}`}>{r === 'cofounder' ? 'Founders' : ROLE_LABEL[r]}</span>
               <strong>×{settings.weights[r] ?? 2}</strong>
             </li>
           ))}

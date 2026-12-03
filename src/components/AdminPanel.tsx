@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { prettyDate } from '../lib/dates';
 import { moveBar as move } from '../lib/moveBar';
 import { ROLE_LABEL, type Settings } from '../lib/types';
+import { CATEGORIES } from '../lib/categories';
 import Crew from './Crew';
 import { useStore } from '../store';
 
@@ -15,7 +16,8 @@ export default function AdminPanel({ onOpen }: { onOpen: (id: string) => void })
   const sorted = [...bars].sort((a, b) => (a.scheduled_date ?? '9999').localeCompare(b.scheduled_date ?? '9999'));
 
   const moveBar = (id: string, date: string | null) => move(bars, run, id, date);
-  const setW = (k: keyof Settings['weights'], v: number) => { setDraft({ ...draft, weights: { ...draft.weights, [k]: v } }); setSaved(false); };
+  // Founders: un solo peso, che vale per Max (admin) e per gli altri (cofounder)
+  const setW = (k: keyof Settings['weights'], v: number) => { setDraft({ ...draft, weights: { ...draft.weights, [k]: v, ...(k === 'cofounder' ? { admin: v } : {}) } }); setSaved(false); };
 
   return (
     <div className="admin">
@@ -23,9 +25,9 @@ export default function AdminPanel({ onOpen }: { onOpen: (id: string) => void })
         <h2>Peso dei voti</h2>
         <p className="muted">Quanto conta il voto di ciascun gruppo nella media.</p>
         <div className="weights">
-          {(['admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale'] as const).map((r) => (
+          {(['cofounder', 'fedelissimo', 'partecipante', 'occasionale'] as const).map((r) => (
             <label key={r}>
-              {ROLE_LABEL[r]}
+              {r === 'cofounder' ? 'Founders' : ROLE_LABEL[r]}
               <input type="number" min={0} max={10} step={0.5} value={draft.weights[r] ?? 2} onChange={(e) => setW(r, Number(e.target.value))} />
             </label>
           ))}
@@ -34,6 +36,17 @@ export default function AdminPanel({ onOpen }: { onOpen: (id: string) => void })
             <input type="number" min={0} max={5} step={0.1} value={draft.foosball_bonus}
               onChange={(e) => { setDraft({ ...draft, foosball_bonus: Number(e.target.value) }); setSaved(false); }} />
           </label>
+        </div>
+        <h3>Peso delle categorie</h3>
+        <p className="muted">Quanto conta ogni categoria nel punteggio del bar. 1 = normale, 2 = conta il doppio, 0 = non conta.</p>
+        <div className="weights">
+          {CATEGORIES.map((c) => (
+            <label key={c.key}>
+              {c.label}
+              <input type="number" min={0} max={10} step={0.5} value={draft.category_weights?.[c.key] ?? 1}
+                onChange={(e) => { setDraft({ ...draft, category_weights: { ...draft.category_weights, [c.key]: Number(e.target.value) } }); setSaved(false); }} />
+            </label>
+          ))}
         </div>
         <div className="row">
           <button className="btn primary" onClick={async () => setSaved(await run(() => api.saveSettings(draft)))}>Salva pesi</button>

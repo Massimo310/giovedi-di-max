@@ -4,12 +4,13 @@ import type { Api } from './api';
 import { DEFAULT_SETTINGS } from './api';
 import { CATEGORIES } from './categories';
 import { thursdayOnOrAfter, toISO } from './dates';
-import { isAdmin as boss, type Bar, type Profile, type Rating, type Settings } from './types';
+import { isAdmin as boss, type Attendance, type Bar, type Profile, type Rating, type Settings } from './types';
 
 interface DB {
   profiles: Profile[];
   bars: Bar[];
   ratings: Rating[];
+  attendance?: Attendance[];
   settings: Settings;
   session: string | null;
 }
@@ -58,7 +59,8 @@ function seed(): DB {
     r('b3', 'giulia', [4, 3, 3, 4, 4, 3]),
     r('b3', 'marco', [5, 4, 5, 5, 4, 4]),
   ];
-  return { profiles, bars, ratings, settings: clone(DEFAULT_SETTINGS), session: null };
+  const attendance = ratings.map(({ bar_id, user_id }) => ({ bar_id, user_id }));
+  return { profiles, bars, ratings, attendance, settings: clone(DEFAULT_SETTINGS), session: null };
 }
 
 function load(): DB {
@@ -175,8 +177,18 @@ export function createDemoApi(): Api {
     async saveRating(bar_id, scores, comment) {
       const u = need();
       if (u.role === 'ospite') throw new Error('Gli ospiti non possono votare');
+      if (!(db.attendance ?? []).some((a) => a.bar_id === bar_id && a.user_id === u.id)) throw new Error('Vota solo chi era presente');
       db.ratings = db.ratings.filter((r) => !(r.bar_id === bar_id && r.user_id === u.id));
       db.ratings.push({ bar_id, user_id: u.id, scores, comment, updated_at: new Date().toISOString() });
+      save();
+    },
+    async listAttendance() {
+      return clone(db.attendance ?? []);
+    },
+    async setPresent(bar_id, user_id, present) {
+      if (!boss(need().role)) throw new Error('Le presenze le segnano i Founders');
+      const rest = (db.attendance ?? []).filter((a) => !(a.bar_id === bar_id && a.user_id === user_id));
+      db.attendance = present ? [...rest, { bar_id, user_id }] : rest;
       save();
     },
     async getSettings() {

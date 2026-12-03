@@ -99,7 +99,7 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
 
   const move = (n: number) => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + n, 1));
 
-  // ----- trascina un bar su un altro giorno (Founder e co-founder) -----
+  // ----- trascina un bar su un altro giorno (Founders) -----
   const canDrag = !!me && canSchedule(me.role);
   const [drag, setDrag] = useState<{ id: string; name: string; x: number; y: number } | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -264,7 +264,7 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
             <p className="proposed-sub">
               {canDrag
                 ? 'Dagli una data oppure trascinalo su un giorno del calendario. Per togliere la data a un bar, trascinalo qui.'
-                : 'Tutti i bar proposti. La data la decidono Max e i co-founder.'}
+                : 'Tutti i bar proposti. La data la decidono i Founders.'}
             </p>
           </div>
 

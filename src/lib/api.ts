@@ -1,4 +1,4 @@
-import type { Bar, NewBar, NewUser, Profile, Rating, Role, Scores, Settings } from './types';
+import type { Attendance, Bar, NewBar, NewUser, Profile, Rating, Role, Scores, Settings } from './types';
 import { createDemoApi } from './demoApi';
 import { createSupabaseApi } from './supabaseApi';
 
@@ -28,6 +28,9 @@ export interface Api {
   deleteBar(id: string): Promise<void>;
   listRatings(): Promise<Rating[]>;
   saveRating(barId: string, scores: Scores, comment: string): Promise<void>;
+  // presenze: le segnano i Founders
+  listAttendance(): Promise<Attendance[]>;
+  setPresent(barId: string, userId: string, present: boolean): Promise<void>;
   getSettings(): Promise<Settings>;
   saveSettings(s: Settings): Promise<void>;
 }
@@ -35,6 +38,7 @@ export interface Api {
 export const DEFAULT_SETTINGS: Settings = {
   weights: { admin: 2, cofounder: 2, fedelissimo: 2, partecipante: 1.5, occasionale: 1 },
   foosball_bonus: 1,
+  category_weights: {},
 };
 
 /** Gli amici entrano con un nome utente: dietro le quinte diventa questa email finta */

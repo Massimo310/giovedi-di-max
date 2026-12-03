@@ -24,7 +24,7 @@ export default function Leaderboard({ onOpen }: { onOpen: (id: string) => void }
           <Sticker kind="mug" size={92} className="st st-board-b" drag />
         </h2>
         <p className="page-sub">
-          Media pesata per ruolo (Co-founder ×{settings.weights.cofounder ?? 2}, Fedelissimi ×{settings.weights.fedelissimo}, Partecipanti ×{settings.weights.partecipante ?? 1.5}, Occasionali ×{settings.weights.occasionale})
+          Media pesata per ruolo (Founders ×{settings.weights.cofounder ?? 2}, Fedelissimi ×{settings.weights.fedelissimo}, Partecipanti ×{settings.weights.partecipante ?? 1.5}, Occasionali ×{settings.weights.occasionale})
           {settings.foosball_bonus > 0 && <> · Biliardino +{settings.foosball_bonus}</>}
         </p>
       </div>

@@ -40,5 +40,16 @@ export const shortDate = (iso: string | null) => (iso ? fmtShort.format(fromISO(
 /** La serata è oggi o nel passato */
 export const isVisited = (b: Bar) => !!b.scheduled_date && b.scheduled_date <= todayISO();
 
-/** Si può votare: serata già fatta e non è una serata speciale senza voto */
-export const isRateable = (b: Bar) => b.votable !== false && isVisited(b);
+/** Ora da cui si vota, il giorno della serata */
+export const VOTE_HOUR = 20;
+
+/** La serata è cominciata: dalle 20 del giorno del bar in poi */
+export const isVoteOpen = (b: Bar, now = new Date()) => {
+  if (!b.scheduled_date) return false;
+  const open = fromISO(b.scheduled_date);
+  open.setHours(VOTE_HOUR, 0, 0, 0);
+  return now >= open;
+};
+
+/** Si può votare: dalle 20 del giorno della serata, e non è una serata speciale senza voto */
+export const isRateable = (b: Bar) => b.votable !== false && isVoteOpen(b);

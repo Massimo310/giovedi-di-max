@@ -3,7 +3,7 @@
 import { createClient, FunctionsHttpError } from '@supabase/supabase-js';
 import type { Api } from './api';
 import { DEFAULT_SETTINGS, loginToEmail } from './api';
-import type { Bar, Profile, Rating, Settings } from './types';
+import type { Attendance, Bar, Profile, Rating, Settings } from './types';
 
 const PROFILE_COLS = 'id,name,role,username';
 
@@ -100,8 +100,15 @@ export function createSupabaseApi(url: string, key: string): Api {
           .upsert({ bar_id, user_id, scores, comment, updated_at: new Date().toISOString() }, { onConflict: 'bar_id,user_id' }),
       );
     },
+    async listAttendance() {
+      return check(await sb.from('attendance').select('bar_id,user_id')) as Attendance[];
+    },
+    async setPresent(bar_id, user_id, present) {
+      if (present) check(await sb.from('attendance').upsert({ bar_id, user_id }, { onConflict: 'bar_id,user_id', ignoreDuplicates: true }));
+      else check(await sb.from('attendance').delete().eq('bar_id', bar_id).eq('user_id', user_id));
+    },
     async getSettings() {
-      const row = check(await sb.from('settings').select('weights,foosball_bonus').eq('id', 1).maybeSingle());
+      const row = check(await sb.from('settings').select('weights,foosball_bonus,category_weights').eq('id', 1).maybeSingle());
       return (row as Settings | null) ?? DEFAULT_SETTINGS;
     },
     async saveSettings(s) {

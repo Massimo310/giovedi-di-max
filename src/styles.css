@@ -159,7 +159,7 @@ code { font-weight: 800; background: var(--yellow); color: var(--ink); padding: 
 
 .badge { font-size: 0.66rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; border: 2px solid var(--ink); color: var(--ink); background: var(--white); }
 .role-admin { background: var(--yellow); }
-.role-cofounder { background: var(--neon); }
+.role-cofounder { background: var(--yellow); }
 .role-fedelissimo { background: var(--peri); }
 .role-partecipante { background: var(--amber); }
 .role-occasionale { background: var(--pink); }
@@ -536,3 +536,8 @@ p.howto-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; te
 .proposed-group span { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; border-radius: 999px; background: var(--ink); color: var(--yellow); font-size: 0.75rem; }
 .proposed-card.is-past { background: var(--cream); box-shadow: 0 3px 0 var(--ink); }
 .proposed-more { display: flex; justify-content: center; margin-top: 2rem; }
+
+/* Presenze: l'appello dei Founders */
+.presence-list { list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.presence-list label { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.75rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--white); font-weight: 700; cursor: pointer; }
+.presence-list label:has(input:checked) { background: var(--neon); }

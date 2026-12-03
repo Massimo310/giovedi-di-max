@@ -25,6 +25,12 @@ export interface Bar {
 
 export type Scores = Record<string, number>; // categoria -> 1..10
 
+/** Presenza a una serata: chi c'era può votare */
+export interface Attendance {
+  bar_id: string;
+  user_id: string;
+}
+
 export interface Rating {
   bar_id: string;
   user_id: string;
@@ -36,6 +42,8 @@ export interface Rating {
 export interface Settings {
   weights: Record<Exclude<Role, 'ospite'>, number>;
   foosball_bonus: number;
+  /** Peso di ogni categoria nel punteggio del bar (chiave categoria; manca = 1) */
+  category_weights?: Record<string, number>;
 }
 
 export interface NewBar {
@@ -46,7 +54,7 @@ export interface NewBar {
 
 export const ROLE_LABEL: Record<Role, string> = {
   admin: 'Founder',
-  cofounder: 'Co-founder',
+  cofounder: 'Founder',
   fedelissimo: 'Fedelissimo',
   partecipante: 'Partecipante',
   occasionale: 'Occasionale',
@@ -54,8 +62,8 @@ export const ROLE_LABEL: Record<Role, string> = {
 };
 
 export const ROLE_DESC: Record<Role, string> = {
-  admin: 'Gestisce calendario, bar e compagnia',
-  cofounder: 'Il nucleo storico: gestisce calendario, bar e compagnia come il Founder, voto pieno',
+  admin: 'Il nucleo storico: gestisce calendario, bar e compagnia, voto pieno',
+  cofounder: 'Il nucleo storico: gestisce calendario, bar e compagnia, voto pieno',
   fedelissimo: 'Viene spesso: il suo voto pesa di più',
   partecipante: 'Viene abbastanza spesso: voto con peso intermedio',
   occasionale: 'Viene ogni tanto: voto con peso ridotto',
@@ -64,9 +72,9 @@ export const ROLE_DESC: Record<Role, string> = {
 
 export const canVote = (r: Role) => r !== 'ospite';
 export const canAddBar = (r: Role) => r !== 'ospite';
-/** Chi gestisce tutto (bar, compagnia, pesi): Founder e co-founder */
+/** Chi gestisce tutto (bar, compagnia, pesi): i Founders (admin = Max, cofounder = gli altri) */
 export const isAdmin = (r: Role) => r === 'admin' || r === 'cofounder';
-/** Chi mette i bar in calendario e ne cambia le date: Founder e co-founder */
+/** Chi mette i bar in calendario e ne cambia le date: i Founders */
 export const canSchedule = (r: Role) => r === 'admin' || r === 'cofounder';
 
 /** Scala dei voti: da 1 a MAX_VOTE boccali */
