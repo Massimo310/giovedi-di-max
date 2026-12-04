@@ -12,6 +12,16 @@ export default function AdminPanel({ onOpen }: { onOpen: (id: string) => void })
   const [draft, setDraft] = useState<Settings>(settings);
   const [saved, setSaved] = useState(false);
   useEffect(() => setDraft(settings), [settings]);
+  // Bonus biliardino come testo: si può scrivere 0,5 (o 0.5) senza che lo «0,» venga azzerato mentre si digita
+  const [bonusText, setBonusText] = useState(String(settings.foosball_bonus).replace('.', ','));
+  useEffect(() => setBonusText(String(settings.foosball_bonus).replace('.', ',')), [settings]);
+  const setBonus = (t: string) => {
+    if (!/^\d*([.,]\d*)?$/.test(t)) return;
+    setBonusText(t);
+    const n = Number(t.replace(',', '.'));
+    setDraft({ ...draft, foosball_bonus: Number.isFinite(n) ? Math.min(5, n) : 0 });
+    setSaved(false);
+  };
 
   const sorted = [...bars].sort((a, b) => (a.scheduled_date ?? '9999').localeCompare(b.scheduled_date ?? '9999'));
 
@@ -33,8 +43,8 @@ export default function AdminPanel({ onOpen }: { onOpen: (id: string) => void })
           ))}
           <label>
             Bonus biliardino
-            <input type="number" min={0} max={5} step={0.1} value={draft.foosball_bonus}
-              onChange={(e) => { setDraft({ ...draft, foosball_bonus: Number(e.target.value) }); setSaved(false); }} />
+            <input type="text" inputMode="decimal" placeholder="es. 0,5" value={bonusText}
+              onChange={(e) => setBonus(e.target.value)} />
           </label>
         </div>
         <h3>Peso delle categorie</h3>

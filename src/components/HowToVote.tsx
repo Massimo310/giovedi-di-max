@@ -64,7 +64,7 @@ export default function HowToVote() {
           <li>Per ogni categoria si fa la <strong>media dei voti</strong>, pesata in base al ruolo di chi vota.</li>
           <li>Il <strong>punteggio del bar</strong> è la media delle {CATEGORIES.length} categorie, pesata: una categoria che pesa ×2 conta il doppio.</li>
           <li>
-            Se il bar ha il <strong>biliardino</strong>, prende <strong>+{settings.foosball_bonus}</strong> punti bonus.
+            Se il bar ha il <strong>biliardino</strong>, prende <strong>+{settings.foosball_bonus.toLocaleString('it-IT')}</strong> punti bonus.
             Il biliardino lo segnano i Founders.
           </li>
         </ol>

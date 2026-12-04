@@ -25,7 +25,7 @@ export default function Leaderboard({ onOpen }: { onOpen: (id: string) => void }
         </h2>
         <p className="page-sub">
           Media pesata per ruolo (Founders ×{settings.weights.cofounder ?? 2}, Fedelissimi ×{settings.weights.fedelissimo}, Partecipanti ×{settings.weights.partecipante ?? 1.5}, Occasionali ×{settings.weights.occasionale})
-          {settings.foosball_bonus > 0 && <> · Biliardino +{settings.foosball_bonus}</>}
+          {settings.foosball_bonus > 0 && <> · Biliardino +{settings.foosball_bonus.toLocaleString('it-IT')}</>}
         </p>
       </div>
     </section>
@@ -63,7 +63,7 @@ export default function Leaderboard({ onOpen }: { onOpen: (id: string) => void }
                   <strong className="board-name">{s.bar.name}</strong>
                   <span className="board-meta">
                     {shortDate(s.bar.scheduled_date)} · {s.votes} {s.votes === 1 ? 'voto' : 'voti'}
-                    {s.bar.has_foosball && <> · Biliardino +{settings.foosball_bonus}</>}
+                    {s.bar.has_foosball && <> · Biliardino +{settings.foosball_bonus.toLocaleString('it-IT')}</>}
                   </span>
                   <span className="level" aria-hidden><span /></span>
                   <span className="board-cats">

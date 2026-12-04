@@ -67,7 +67,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
               </a>
               <div className="row">
                 {special && <span className="chip special">Serata speciale · niente voti</span>}
-                {bar.has_foosball && <span className="chip foos">Biliardino +{settings.foosball_bonus}</span>}
+                {bar.has_foosball && <span className="chip foos">Biliardino +{settings.foosball_bonus.toLocaleString('it-IT')}</span>}
                 {visited && <span className="chip">Punteggio {fmtScore(s.total)}</span>}
               </div>
             </div>
