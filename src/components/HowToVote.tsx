@@ -23,7 +23,7 @@ export default function HowToVote() {
         </h2>
         <p>
           Dopo ogni giovedì, chi c’era dà un voto da <strong>1 a {MAX_VOTE} boccali</strong> a ciascuna delle{' '}
-          {CATEGORIES.length} categorie qui sotto. Si vota dalle 20 della sera stessa, solo se un Founder ti ha segnato tra i presenti, e il voto si può cambiare quando vuoi.
+          {CATEGORIES.length} categorie qui sotto. Si vota dalle 20 della sera stessa, solo se un Founder ti ha segnato tra i presenti, e il voto si può dare o cambiare fino alle 20 del giovedì dopo.
         </p>
         <ul className="scale">
           <li><span className="scale-n low">1–3</span> da evitare</li>

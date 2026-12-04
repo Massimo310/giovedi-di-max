@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { CATEGORIES } from '../lib/categories';
-import { VOTE_HOUR, isRateable, isThursday, prettyDate, todayISO } from '../lib/dates';
+import { VOTE_HOUR, canVoteNow, isRateable, isThursday, prettyDate, prettyDeadline, todayISO } from '../lib/dates';
 import { fmtScore, scoreBar, weightOf } from '../lib/scoring';
 import { MAX_VOTE, ROLE_LABEL, canSchedule, canVote, isAdmin, type Scores } from '../lib/types';
 import { moveBar } from '../lib/moveBar';
@@ -27,6 +27,8 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
   if (!bar || !me) return null;
   const s = scoreBar(bar, barScores, settings);
   const visited = isRateable(bar);
+  const open = canVoteNow(bar);
+  const voted = s.votes > 0;
   const special = bar.votable === false;
   const admin = isAdmin(me.role);
   const others = ratings.filter((r) => r.bar_id === barId);
@@ -75,7 +77,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
         )}
         {bar.notes && !edit && <p className="notes">“{bar.notes}”</p>}
 
-        {canSchedule(me.role) && !edit && (
+        {canSchedule(me.role) && !edit && !voted && (
           <div className="row schedule-row">
             <label className="schedule-label">
               Data
@@ -86,7 +88,7 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
                 onChange={(e) => e.target.value && moveBar(bars, run, bar.id, e.target.value)}
               />
             </label>
-            {bar.scheduled_date && (
+            {bar.scheduled_date && !voted && (
               <button className="btn ghost sm" onClick={() => moveBar(bars, run, bar.id, null)}>Rimetti tra i proposti</button>
             )}
           </div>
@@ -146,13 +148,18 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
           </section>
         )}
 
-        {visited && canVote(me.role) && !amPresent && !mine && (
+        {open && canVote(me.role) && !amPresent && !mine && (
           <p className="muted">Vota solo chi era presente: se c'eri, chiedi a un Founder di segnarti.</p>
         )}
 
-        {visited && canVote(me.role) && (amPresent || mine) && (
+        {visited && !open && (
+          <p className="muted">Votazioni chiuse: si votava fino a {prettyDeadline(bar)}.</p>
+        )}
+
+        {open && canVote(me.role) && (amPresent || mine) && (
           <section className="vote">
             <h3>{mine ? 'Il tuo voto (puoi cambiarlo)' : 'Dai il tuo voto'}</h3>
+            <p className="muted small">Puoi votare e cambiare il voto fino a {prettyDeadline(bar)}.</p>
             {CATEGORIES.map((c) => (
               <div key={c.key} className="vote-row">
                 <span className="vote-label">

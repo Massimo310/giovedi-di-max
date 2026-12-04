@@ -51,5 +51,22 @@ export const isVoteOpen = (b: Bar, now = new Date()) => {
   return now >= open;
 };
 
-/** Si può votare: dalle 20 del giorno della serata, e non è una serata speciale senza voto */
+/** Il bar è in gara: la serata è cominciata e non è una serata speciale senza voto */
 export const isRateable = (b: Bar) => b.votable !== false && isVoteOpen(b);
+
+/** Fine del voto: le 20 del giovedì dopo la serata */
+export const voteDeadline = (b: Bar) => {
+  if (!b.scheduled_date) return null;
+  const end = fromISO(b.scheduled_date);
+  end.setDate(end.getDate() + 7);
+  end.setHours(VOTE_HOUR, 0, 0, 0);
+  return end;
+};
+
+/** Si può votare o cambiare il voto adesso */
+export const canVoteNow = (b: Bar, now = new Date()) => isRateable(b) && now < voteDeadline(b)!;
+
+export const prettyDeadline = (b: Bar) => {
+  const d = voteDeadline(b);
+  return d ? `${fmt.format(d)} alle ${VOTE_HOUR}` : '';
+};

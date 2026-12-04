@@ -181,7 +181,9 @@ export default function CalendarView({ onOpen, before }: { onOpen: (id: string) 
                 Metti {prettyDate(nextFreeThursday(bars))}
               </button>
             ) : (
-              <button className="btn ghost sm" onClick={() => moveBar(bars, run, b.id, null)}>Togli la data</button>
+              !scores.some((x) => x.bar_id === b.id && x.votes > 0) && (
+                <button className="btn ghost sm" onClick={() => moveBar(bars, run, b.id, null)}>Togli la data</button>
+              )
             )}
             <input
               type="date"

@@ -346,3 +346,45 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.bar_comments() from public, anon;
 grant execute on function public.bar_comments() to authenticated;
+
+-- ============================================================
+--  4/12 · Si vota (e si cambia il voto) dalle 20 del giorno del bar alle 20 del giovedì dopo.
+--  Un bar con dei voti non perde più la data (altrimenti sparisce da voti e classifica).
+-- ============================================================
+create or replace function public.vote_open(p_bar uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.bars b
+    where b.id = p_bar and b.votable and b.scheduled_date is not null
+      and (now() at time zone 'Europe/Rome') >= b.scheduled_date + time '20:00'
+      and (now() at time zone 'Europe/Rome') <  b.scheduled_date + 7 + time '20:00'
+  )
+$$;
+
+drop policy if exists "vota" on public.ratings;
+create policy "vota" on public.ratings for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and public.my_role() in ('admin', 'cofounder', 'fedelissimo', 'partecipante', 'occasionale')
+    and public.vote_open(bar_id)
+    and exists (select 1 from public.attendance a where a.bar_id = ratings.bar_id and a.user_id = auth.uid())
+  );
+
+drop policy if exists "cambia voto" on public.ratings;
+create policy "cambia voto" on public.ratings for update to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid() and public.my_role() not in ('ospite', 'ombra') and public.vote_open(bar_id));
+
+create or replace function public.protect_bar() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and coalesce(public.my_role()::text, '') <> 'admin'
+     and (to_jsonb(new) - 'scheduled_date') is distinct from (to_jsonb(old) - 'scheduled_date') then
+    raise exception 'I co-founder possono cambiare solo la data';
+  end if;
+  if old.scheduled_date is not null and new.scheduled_date is distinct from old.scheduled_date
+     and exists (select 1 from public.ratings r where r.bar_id = old.id) then
+    raise exception '% ha già dei voti: la data non si può più cambiare', old.name;
+  end if;
+  return new;
+end $$;
