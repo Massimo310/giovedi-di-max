@@ -169,8 +169,9 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
                 <MugRating value={scores[c.key] ?? 0} onChange={(v) => { setScores({ ...scores, [c.key]: v }); setSaved(false); }} />
               </div>
             ))}
-            <textarea placeholder="Un commento? (facoltativo, lo leggono tutti)" value={comment} maxLength={300} rows={2}
+            <textarea placeholder="Un commento? (facoltativo, lo leggono tutti)" value={comment} maxLength={1000} rows={4}
               onChange={(e) => { setComment(e.target.value); setSaved(false); }} />
+            <p className="muted small comment-count">{comment.length}/1000</p>
             <div className="row">
               <button className="btn primary" disabled={!complete} onClick={saveVote}>
                 {complete ? 'Salva voto' : 'Vota tutte le categorie'}
