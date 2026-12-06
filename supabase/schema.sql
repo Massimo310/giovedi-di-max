@@ -388,3 +388,17 @@ begin
   end if;
   return new;
 end $$;
+
+-- 6/12: il trigger era stato staccato il 3/12 e la regola del 4/12 non girava.
+--  Ora protect_bar blocca solo la data di un bar votato (i Founders modificano tutto il resto).
+create or replace function public.protect_bar() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.scheduled_date is not null and new.scheduled_date is distinct from old.scheduled_date
+     and exists (select 1 from public.ratings r where r.bar_id = old.id) then
+    raise exception '% ha già dei voti: la data non si può più cambiare', old.name;
+  end if;
+  return new;
+end $$;
+drop trigger if exists bars_protect_date on public.bars;
+create trigger bars_protect_date before update on public.bars for each row execute function public.protect_bar();

@@ -8,9 +8,11 @@ import { PixelSteps, PixelTrail } from './Fx';
 
 export default function Leaderboard({ onOpen }: { onOpen: (id: string) => void }) {
   const { bars, scores, settings } = useStore();
+  // In classifica ci va ogni bar votato o già visitato: la data non serve
   const scored = bars
-    .filter(isRateable)
+    .filter((b) => b.votable !== false)
     .map((b) => scoreBar(b, scores, settings))
+    .filter((s) => s.votes > 0 || isRateable(s.bar))
     .sort((a, b) => (b.total ?? -1) - (a.total ?? -1));
 
   const head = (
