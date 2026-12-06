@@ -220,7 +220,6 @@ export default function BarDetail({ barId, onClose }: { barId: string; onClose: 
                 return (
                   <li key={c.user_id}>
                     <strong>{p?.name ?? '—'}</strong>
-                    {p && <span className={`badge role-${p.role}`}>{ROLE_LABEL[p.role]}</span>}
                     <em className="comment">“{c.comment}”</em>
                   </li>
                 );
